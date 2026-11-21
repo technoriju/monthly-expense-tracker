@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execSync } from 'node:child_process';
 
@@ -14,8 +14,19 @@ if (process.platform !== 'win32') {
 const root = process.cwd();
 
 function createJunction(linkPath, targetPath) {
-  if (existsSync(linkPath)) return;
-  if (!existsSync(targetPath)) return;
+  if (!existsSync(targetPath)) {
+    mkdirSync(targetPath, { recursive: true });
+  }
+  try {
+    const stat = lstatSync(linkPath);
+    if (existsSync(linkPath)) {
+      return; // Link exists and target is valid
+    }
+    // Broken link/junction, remove it so mklink doesn't fail
+    rmSync(linkPath, { recursive: true, force: true });
+  } catch {
+    // Does not exist, proceed
+  }
   try {
     execSync(`cmd /c "mklink /J \"${linkPath}\" \"${targetPath}\""`, { stdio: 'ignore' });
     console.log(`Created junction: ${linkPath} -> ${targetPath}`);
@@ -28,13 +39,13 @@ function replaceInFile(filePath, search, replacement) {
   if (!existsSync(filePath)) return;
   const content = readFileSync(filePath, 'utf8');
   if (content.includes(replacement)) return;
-  if (content.includes(search)) {
+  if (typeof search === 'string' ? content.includes(search) : search.test(content)) {
     writeFileSync(filePath, content.replace(search, replacement), 'utf8');
     console.log(`Patched ${filePath}`);
   }
 }
 
-function setOrReplaceObjectPathMax(filePath, max = 240) {
+function setOrReplaceObjectPathMax(filePath, max = 250) {
   if (!existsSync(filePath)) return;
   let content = readFileSync(filePath, 'utf8');
   content = content.replace(/\n*set\(CMAKE_OBJECT_PATH_MAX\s+\d+\)/g, '');
@@ -51,13 +62,33 @@ createJunction(
   join(root, 'node_modules', 'react-native-reanimated', 'Common')
 );
 createJunction(
+  join(root, 'node_modules', 'react-native-reanimated', 'Common', 'NativeView', 'cgen'),
+  join(root, 'node_modules', 'react-native-reanimated', 'Common', 'NativeView', 'react', 'renderer', 'components', 'rnreanimated')
+);
+createJunction(
   join(root, 'node_modules', 'react-native-worklets', 'android', 'Common'),
   join(root, 'node_modules', 'react-native-worklets', 'Common')
 );
+
+// Gesture handler junctions to avoid deeply nested codegen and shadowNodes paths
+const ghAndroid = join(root, 'node_modules', 'react-native-gesture-handler', 'android');
 createJunction(
-  join(root, 'node_modules', 'react-native-gesture-handler', 'android', 'shared'),
+  join(ghAndroid, 'shared'),
   join(root, 'node_modules', 'react-native-gesture-handler', 'shared')
 );
+createJunction(
+  join(ghAndroid, 'sn'),
+  join(root, 'node_modules', 'react-native-gesture-handler', 'shared', 'shadowNodes', 'react', 'renderer', 'components', 'rngesturehandler_codegen')
+);
+createJunction(
+  join(ghAndroid, 'cgen'),
+  join(ghAndroid, 'build', 'generated', 'source', 'codegen', 'jni', 'react', 'renderer', 'components', 'rngesturehandler_codegen')
+);
+createJunction(
+  join(ghAndroid, 'cgen_root'),
+  join(ghAndroid, 'build', 'generated', 'source', 'codegen', 'jni')
+);
+
 createJunction(
   join(root, 'node_modules', 'react-native-screens', 'android', 'common'),
   join(root, 'node_modules', 'react-native-screens', 'common')
@@ -71,9 +102,21 @@ createJunction(
   join(root, 'node_modules', 'react-native-svg', 'common')
 );
 
-// 2. Set CMAKE_OBJECT_PATH_MAX to 240
-// 240 leaves enough room for CMake's 160-170 char build directories while remaining below Windows 260 limit.
-// If set too low (e.g. 150), CMake gives up hashing for directories > 150 chars, causing ninja Stat() 260 errors.
+// Datetime picker junction
+const dtAndroid = join(root, 'node_modules', '@react-native-community', 'datetimepicker', 'android');
+createJunction(
+  join(dtAndroid, 'build', 'generated', 'source', 'codegen', 'jni', 'cgen'),
+  join(dtAndroid, 'build', 'generated', 'source', 'codegen', 'jni', 'react', 'renderer', 'components', 'RNDateTimePickerCGen')
+);
+
+// Google Mobile Ads junction
+const gmaJni = join(root, 'node_modules', 'react-native-google-mobile-ads', 'android', 'generated', 'jni');
+createJunction(
+  join(gmaJni, 'cgen'),
+  join(gmaJni, 'react', 'renderer', 'components', 'RNGoogleMobileAdsSpec')
+);
+
+// 2. Set CMAKE_OBJECT_PATH_MAX to 250 (standard CMake Windows default)
 const cmakeFilesToSetMax = [
   join(root, 'node_modules', 'react-native', 'ReactAndroid', 'cmake-utils', 'ReactNative-application.cmake'),
   join(root, 'node_modules', 'react-native-reanimated', 'android', 'CMakeLists.txt'),
@@ -85,7 +128,7 @@ const cmakeFilesToSetMax = [
 ];
 
 for (const file of cmakeFilesToSetMax) {
-  setOrReplaceObjectPathMax(file, 240);
+  setOrReplaceObjectPathMax(file, 250);
 }
 
 // 3. Patches to source directories in CMakeLists
@@ -99,6 +142,11 @@ replaceInFile(
   'set(NATIVEVIEW_DIR "${CMAKE_SOURCE_DIR}/../Common/NativeView")',
   'set(NATIVEVIEW_DIR "${CMAKE_SOURCE_DIR}/Common/NativeView")'
 );
+replaceInFile(
+  join(root, 'node_modules', 'react-native-reanimated', 'Common', 'NativeView', 'CMakeLists.txt'),
+  'set(CODEGEN_OVERWRITTEN_COMPONENTS_DIR ${CODEGEN_OVERWRITTEN_JNI_DIR}/react/renderer/components/rnreanimated)',
+  'set(CODEGEN_OVERWRITTEN_COMPONENTS_DIR cgen)'
+);
 
 replaceInFile(
   join(root, 'node_modules', 'react-native-worklets', 'android', 'CMakeLists.txt'),
@@ -106,10 +154,34 @@ replaceInFile(
   'set(COMMON_CPP_DIR "${CMAKE_SOURCE_DIR}/Common/cpp")'
 );
 
+// Patch gesture handler to use short junction paths
+const ghCMake = join(ghAndroid, 'CMakeLists.txt');
+if (existsSync(ghCMake)) {
+  let ghContent = readFileSync(ghCMake, 'utf8');
+  // Replace source globs
+  ghContent = ghContent.replace(
+    /file\(GLOB(?:_RECURSE)? rn_gesture_handler_SRCS[^\)]+\)[\r\n]+file\(GLOB(?:_RECURSE)? rn_gesture_handler_codegen_SRCS[^\)]+\)/,
+    'file(GLOB rn_gesture_handler_SRCS CONFIGURE_DEPENDS sn/*.cpp)\nfile(GLOB rn_gesture_handler_codegen_SRCS CONFIGURE_DEPENDS cgen/*.cpp cgen_root/*.cpp)'
+  );
+  // Replace include directories block
+  ghContent = ghContent.replace(
+    /(?:target_include_directories\(react_codegen_rngesturehandler_codegen[^\)]+\)[\r\n]*)+/,
+    'target_include_directories(react_codegen_rngesturehandler_codegen PUBLIC shared/shadowNodes sn cgen ./build/generated/source/codegen/jni)\n'
+  );
+  writeFileSync(ghCMake, ghContent, 'utf8');
+  console.log(`Patched ${ghCMake}`);
+}
+
 replaceInFile(
-  join(root, 'node_modules', 'react-native-gesture-handler', 'android', 'CMakeLists.txt'),
-  '../shared/shadowNodes',
-  'shared/shadowNodes'
+  join(dtAndroid, 'build', 'generated', 'source', 'codegen', 'jni', 'CMakeLists.txt'),
+  'file(GLOB react_codegen_SRCS CONFIGURE_DEPENDS *.cpp react/renderer/components/RNDateTimePickerCGen/*.cpp)',
+  'file(GLOB react_codegen_SRCS CONFIGURE_DEPENDS *.cpp cgen/*.cpp)'
+);
+
+replaceInFile(
+  join(gmaJni, 'CMakeLists.txt'),
+  'file(GLOB react_codegen_SRCS CONFIGURE_DEPENDS *.cpp react/renderer/components/RNGoogleMobileAdsSpec/*.cpp)',
+  'file(GLOB react_codegen_SRCS CONFIGURE_DEPENDS *.cpp cgen/*.cpp)'
 );
 
 replaceInFile(

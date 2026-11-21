@@ -111,3 +111,8 @@ build still fails with `ninja: error: mkdir(...)`, move the project to a short p
 ## Licenses
 
 Open-source licenses shown in the app are generated with `npm run licenses`.
+
+#check eas cred and create aab file
+npx eas-cli credentials
+npx expo prebuild --platform android 
+npx eas-cli build --platform android --profile production
