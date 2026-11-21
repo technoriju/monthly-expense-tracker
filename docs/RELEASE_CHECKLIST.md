@@ -63,7 +63,35 @@ Ads: [ADMOB_SETUP.md](./ADMOB_SETUP.md). Play declarations: [PRIVACY_AND_DATA_SA
 6. **After release**
    - [ ] Tag the commit (`git tag v<version>`)
 
-## Local verification build (no EAS)
+## Android release signing (Google Play)
+
+Google Play Console requires an AAB signed with a release upload key (not the debug key).
+
+### Option A: EAS Build (Recommended by Expo)
+Run EAS build in the cloud; EAS manages the upload keystore automatically:
+```bash
+npx eas-cli build --platform android --profile production
+```
+
+### Option B: Local release signing (`bundleRelease`)
+1. Generate an upload keystore (if you don't have one):
+   ```bash
+   keytool -genkeypair -v -storetype PKCS12 -keystore android/app/upload-keystore.keystore -alias my-upload-key -keyalg RSA -keysize 2048 -validity 10000
+   ```
+2. Configure credentials in `android/gradle.properties` (or user `~/.gradle/gradle.properties`):
+   ```properties
+   MYAPP_UPLOAD_STORE_FILE=upload-keystore.keystore
+   MYAPP_UPLOAD_KEY_ALIAS=my-upload-key
+   MYAPP_UPLOAD_STORE_PASSWORD=your_keystore_password
+   MYAPP_UPLOAD_KEY_PASSWORD=your_key_password
+   ```
+3. Build the signed AAB:
+   ```bash
+   node scripts/build-android.mjs aab
+   # Outputs signed bundle at: android/app/build/outputs/bundle/release/app-release.aab
+   ```
+
+## Local verification build (debug mode, no EAS)
 
 For checking the native configuration only — **not for store upload** (signed with the debug keystore):
 
