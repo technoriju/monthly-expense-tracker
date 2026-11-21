@@ -73,7 +73,8 @@ restore and CSV export; English, Bengali and Hindi.
 
 **Category:** Finance · **Tags:** budget, expense tracker, money manager
 **Contact email:** [owner] · **Website:** https://expensetracker.dlyneed.com (also hosts app-ads.txt)
-**Privacy policy URL:** [hosted URL of PRIVACY_POLICY.md]
+**Privacy policy URL:** https://expensetracker.dlyneed.com/privacy-policy.html (from PRIVACY_POLICY.md)
+**Terms of service URL:** https://expensetracker.dlyneed.com/terms-of-service.html (from TERMS_OF_SERVICE.md)
 
 ## 3. Graphics
 

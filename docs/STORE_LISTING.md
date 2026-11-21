@@ -72,7 +72,8 @@ Capture from a release build with realistic sample data (no real personal data).
 - Camera — used only when you choose to photograph a receipt.
 - Advertising ID — added by the Google Mobile Ads SDK for ads.
 
-**Privacy policy URL:** required — host [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) after review.
+**Privacy policy URL:** required — host [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) after review (e.g., `https://expensetracker.dlyneed.com/privacy-policy.html`).
+**Terms of service URL:** host [TERMS_OF_SERVICE.md](./TERMS_OF_SERVICE.md) (e.g., `https://expensetracker.dlyneed.com/terms-of-service.html`).
 **Target audience:** 18+ (finance); not designed for children. **Ads:** **Yes** (Google AdMob banners, Android).
 
 ## Apple App Store — App Privacy (proposed answers)
