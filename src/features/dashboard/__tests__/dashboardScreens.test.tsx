@@ -13,6 +13,7 @@ import { SummaryCard } from '@/features/dashboard/components/SummaryCard';
 import { transactionService } from '@/features/transactions/services/transactionService';
 import { changeUiLanguage } from '@/i18n';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useUiStore } from '@/store/uiStore';
 
 let mockDb: TestDatabase;
 
@@ -86,6 +87,32 @@ describe('DashboardView summary cards navigation', () => {
       pathname: '/transaction/new',
       params: { type: 'expense' },
     });
+  });
+
+  it('removes quick actions, trend chart, and day summary; renders compact monthly calendar with selected day income & expense', async () => {
+    useUiStore.getState().setSelectedMonth(new Date('2025-05-01T00:00:00Z'));
+    await addTransaction('food', 120_000, '2025-05-02');
+    await addTransaction('salary', 500_000, '2025-05-02');
+    await renderScreen(<DashboardView />);
+
+    // QuickActions buttons are removed
+    expect(screen.queryByText('Add Transaction')).toBeNull();
+    expect(screen.queryByText('Voice Expense')).toBeNull();
+
+    // Day Summary section is removed from dashboard
+    expect(screen.queryByText('Day Summary')).toBeNull();
+
+    // Calendar day income & expense pills are rendered
+    expect(await screen.findByText('Expenses')).toBeTruthy();
+    expect(screen.getAllByText('Income').length).toBeGreaterThan(0);
+
+    // Clicking May 2 shows that day's income & expense
+    const [day2] = screen.getAllByLabelText(/2 May 2025/i);
+    expect(day2).toBeDefined();
+    await fireEvent.press(day2!);
+    expect(await screen.findByText('2 May 2025')).toBeTruthy();
+    expect((await screen.findAllByText('₹5,000')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('₹1,200')).length).toBeGreaterThan(0);
   });
 });
 

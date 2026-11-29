@@ -72,7 +72,7 @@ describe('ReportsView', () => {
     expect(screen.getByText('May 2025')).toBeTruthy();
   });
 
-  it('shows summary, net balance, breakdown, trend and comparison from SQLite', async () => {
+  it('shows summary, net balance, breakdown and comparison from SQLite', async () => {
     await add('salary', 7_500_000, '2025-05-01');
     await add('food', 1_620_000, '2025-05-03');
     await add('shopping', 1_234_000, '2025-05-10');
@@ -88,7 +88,7 @@ describe('ReportsView', () => {
     expect(screen.getByText('62%')).toBeTruthy(); // savings rate 61.95%
     expect(screen.getAllByText('Food').length).toBeGreaterThan(0);
     expect(screen.getByText('57%')).toBeTruthy();
-    expect(screen.getByText('Daily trend')).toBeTruthy();
+    expect(screen.queryByText('Daily trend')).toBeNull();
     expect(screen.getByText('Compared with previous period')).toBeTruthy();
     expect(screen.getByText('2,754% higher')).toBeTruthy(); // expenses vs ₹1,000 in April
   });

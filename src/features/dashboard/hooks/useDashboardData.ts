@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-import { reportService } from '@/features/reports/services/reportService';
 import type { Trend } from '@/features/reports/types';
 import { transactionService } from '@/features/transactions/services/transactionService';
 import type { PeriodTotals, Transaction } from '@/features/transactions/types';
@@ -15,7 +14,7 @@ export interface DashboardData {
   /** Last loaded totals (kept while a refetch is in flight); null before the first load. */
   summary: PeriodTotals | null;
   recentTransactions: Transaction[];
-  /** Daily totals of the month for the trend chart; null before the first load. */
+  /** Kept for interface backward compatibility; null since trend chart is replaced by calendar. */
   trend: Trend | null;
   status: 'loading' | 'ready' | 'error';
   reload: () => void;
@@ -46,10 +45,9 @@ export function useDashboardData(): DashboardData {
     Promise.all([
       transactionService.getMonthlyTotals(month),
       transactionService.listRecentForMonth(month, RECENT_TRANSACTIONS_LIMIT),
-      reportService.getMonthTrend(month),
     ])
-      .then(([summary, recent, trend]) => {
-        if (!cancelled) setLoaded({ key, summary, recent, trend, error: false });
+      .then(([summary, recent]) => {
+        if (!cancelled) setLoaded({ key, summary, recent, trend: null, error: false });
       })
       .catch((error: unknown) => {
         console.error('Loading dashboard failed', error);

@@ -12,14 +12,13 @@ import { fromIsoDate } from '@/utils/dates';
 
 import { useExportCsv } from '../hooks/useExportCsv';
 import { useReport } from '../hooks/useReport';
-import { monthPeriod, previousRange, shiftPeriod } from '../period';
-import type { ReportPeriod, TrendPoint } from '../types';
+import { previousRange, shiftPeriod } from '../period';
+import type { ReportPeriod } from '../types';
 import { CategoryBreakdownCard } from './CategoryBreakdownCard';
 import { ComparisonCard } from './ComparisonCard';
 import { InsightsCard } from './InsightsCard';
 import { NetSummaryCard } from './NetSummaryCard';
 import { ReportPeriodSelector, usePeriodLabel } from './ReportPeriodSelector';
-import { TrendCard } from './TrendCard';
 
 function previousPeriod(period: ReportPeriod): ReportPeriod {
   return period.kind === 'custom'
@@ -37,14 +36,6 @@ export function ReportsView() {
   const today = new Date();
   // Budgets are monthly: a month period uses that month, other periods the current month.
   const budgetMonth = period.kind === 'month' ? fromIsoDate(period.month) : today;
-
-  const openPoint = (point: TrendPoint) => {
-    if (report?.trend.granularity === 'day') {
-      router.push({ pathname: '/reports/calendar', params: { date: point.key } });
-    } else {
-      setPeriod(monthPeriod(fromIsoDate(point.start)));
-    }
-  };
 
   const header = (
     <AppHeader
@@ -111,7 +102,6 @@ export function ReportsView() {
         <NetSummaryCard summary={report.summary} />
         <BudgetSummaryCard month={budgetMonth} />
         <CategoryBreakdownCard report={report} />
-        <TrendCard trend={report.trend} onOpenPoint={openPoint} />
         <ComparisonCard
           comparison={report.comparison}
           previousLabel={labelOf(previousPeriod(period))}

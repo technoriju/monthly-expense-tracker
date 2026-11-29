@@ -15,13 +15,14 @@ export interface CalendarGridProps {
   days: readonly CalendarDay[];
   selectedDate: IsoDate;
   onSelect: (date: IsoDate) => void;
+  compact?: boolean;
 }
 
 /**
  * Sunday-first month grid (design-reference Monthly Calendar). Cells stay light: day number
  * plus a green/red dot when the day has income/expenses; amounts live in the day summary.
  */
-export function CalendarGrid({ days, selectedDate, onSelect }: CalendarGridProps) {
+export function CalendarGrid({ days, selectedDate, onSelect, compact = false }: CalendarGridProps) {
   const styles = useStyles();
   const { t } = useTranslation('reports');
   const format = useFormatters();
@@ -68,23 +69,31 @@ export function CalendarGrid({ days, selectedDate, onSelect }: CalendarGridProps
                 accessibilityLabel={
                   day.isToday ? t('calendar.todayLabel', { label: summary }) : summary
                 }
-                style={({ pressed }) => [styles.cell, styles.dayCell, pressed && styles.pressed]}>
+                style={({ pressed }) => [
+                  styles.cell,
+                  compact ? styles.dayCellCompact : styles.dayCell,
+                  pressed && styles.pressed,
+                ]}>
                 <View
                   style={[
-                    styles.dayCircle,
+                    compact ? styles.dayCircleCompact : styles.dayCircle,
                     day.isToday && !selected && styles.today,
                     selected && styles.selected,
                   ]}>
                   <AppText
-                    variant="bodySmall"
+                    variant={compact ? 'caption' : 'bodySmall'}
                     color={selected ? 'onPrimary' : day.inMonth ? 'textPrimary' : 'textMuted'}
                     constrainScale>
                     {format.dayOfMonth(day.date)}
                   </AppText>
                 </View>
-                <View style={styles.dots}>
-                  {hasIncome ? <View style={[styles.dot, styles.incomeDot]} /> : null}
-                  {hasExpense ? <View style={[styles.dot, styles.expenseDot]} /> : null}
+                <View style={[styles.dots, compact && styles.dotsCompact]}>
+                  {hasIncome ? (
+                    <View style={[styles.dot, compact && styles.dotCompact, styles.incomeDot]} />
+                  ) : null}
+                  {hasExpense ? (
+                    <View style={[styles.dot, compact && styles.dotCompact, styles.expenseDot]} />
+                  ) : null}
                 </View>
               </Pressable>
             );
@@ -105,10 +114,23 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     gap: t.spacing.xs,
   },
+  dayCellCompact: {
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
   dayCircle: {
     width: t.layout.calendarDaySize,
     height: t.layout.calendarDaySize,
     borderRadius: t.radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayCircleCompact: {
+    width: 26,
+    height: 26,
+    borderRadius: t.radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -119,10 +141,18 @@ const useStyles = makeStyles((t) => ({
     gap: t.spacing.xs,
     height: t.layout.calendarDotSize,
   },
+  dotsCompact: {
+    gap: 2,
+    height: 4,
+  },
   dot: {
     width: t.layout.calendarDotSize,
     height: t.layout.calendarDotSize,
     borderRadius: t.radius.pill,
+  },
+  dotCompact: {
+    width: 4,
+    height: 4,
   },
   incomeDot: { backgroundColor: t.colors.income },
   expenseDot: { backgroundColor: t.colors.expense },

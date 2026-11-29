@@ -6,22 +6,21 @@ import { View } from 'react-native';
 import { AppEmptyState, AppLoading, AppScreen } from '@/components/ui';
 import { AdBanner } from '@/features/ads/components/AdBanner';
 import { BudgetSummaryCard } from '@/features/budgets/components/BudgetSummaryCard';
+import { MonthlyCalendar } from '@/features/reports/components/MonthlyCalendar';
 import { makeStyles } from '@/theme';
 
 import { useDashboardData } from '../hooks/useDashboardData';
 import { BalanceCard } from './BalanceCard';
 import { DashboardGreeting } from './DashboardGreeting';
 import { MonthSelector } from './MonthSelector';
-import { QuickActions } from './QuickActions';
 import { RecentTransactions } from './RecentTransactions';
 import { SummaryCard } from './SummaryCard';
-import { TrendChartCard } from './TrendChartCard';
 
 export function DashboardView() {
   const styles = useStyles();
   const { t } = useTranslation('dashboard');
   const { t: tTx } = useTranslation('transactions');
-  const { today, month, setMonth, summary, recentTransactions, trend, status, reload } =
+  const { today, month, setMonth, summary, recentTransactions, status, reload } =
     useDashboardData();
 
   return (
@@ -67,8 +66,9 @@ export function DashboardView() {
           </>
         )}
       </View>
-      <QuickActions />
-      {trend !== null && status !== 'error' ? <TrendChartCard trend={trend} month={month} /> : null}
+      {status !== 'error' ? (
+        <MonthlyCalendar month={month} onMonthChange={setMonth} showDaySummary={false} compact />
+      ) : null}
       {summary !== null && status !== 'error' ? (
         <RecentTransactions transactions={recentTransactions} today={today} />
       ) : null}

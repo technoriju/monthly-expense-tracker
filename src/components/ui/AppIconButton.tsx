@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Pressable } from 'react-native';
+import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
 
 import { makeStyles, type IconSizeToken } from '@/theme';
 
@@ -16,6 +16,7 @@ export interface AppIconButtonProps {
   color?: TextColorToken;
   mirrorInRTL?: boolean;
   disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function AppIconButton({
@@ -27,6 +28,7 @@ export function AppIconButton({
   color = 'textPrimary',
   mirrorInRTL,
   disabled = false,
+  style,
 }: AppIconButtonProps) {
   const styles = useStyles();
   return (
@@ -40,6 +42,7 @@ export function AppIconButton({
       style={({ pressed }) => [
         styles.base,
         variant === 'soft' && styles.soft,
+        style,
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}>
