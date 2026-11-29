@@ -29,7 +29,9 @@
   "summary": {
     "income": "আয়",
     "expense": "খরচ",
-    "remainingBalance": "অবশিষ্ট ব্যালেন্স"
+    "remainingBalance": "অবশিষ্ট ব্যালেন্স",
+    "addIncomeHint": "আয় যোগ করার স্ক্রিন খোলে",
+    "addExpenseHint": "খরচ যোগ করার স্ক্রিন খোলে"
   },
   "chart": {
     "title": "মাসিক খরচ",

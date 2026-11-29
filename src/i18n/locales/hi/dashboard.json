@@ -29,7 +29,9 @@
   "summary": {
     "income": "आय",
     "expense": "खर्च",
-    "remainingBalance": "शेष राशि"
+    "remainingBalance": "शेष राशि",
+    "addIncomeHint": "आय जोड़ने की स्क्रीन खोलता है",
+    "addExpenseHint": "खर्च जोड़ने की स्क्रीन खोलता है"
   },
   "chart": {
     "title": "मासिक खर्च",

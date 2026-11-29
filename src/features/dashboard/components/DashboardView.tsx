@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { TriangleAlert } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -41,14 +42,24 @@ export function DashboardView() {
           <>
             <View style={styles.summaryRow}>
               <SummaryCard
+                testID="dashboard-income-card"
                 type="income"
                 amountMinor={summary.incomeMinor}
                 label={t('summary.income')}
+                onPress={() =>
+                  router.push({ pathname: '/transaction/new', params: { type: 'income' } })
+                }
+                accessibilityHint={t('summary.addIncomeHint')}
               />
               <SummaryCard
+                testID="dashboard-expense-card"
                 type="expense"
                 amountMinor={summary.expenseMinor}
                 label={t('summary.expense')}
+                onPress={() =>
+                  router.push({ pathname: '/transaction/new', params: { type: 'expense' } })
+                }
+                accessibilityHint={t('summary.addExpenseHint')}
               />
             </View>
             <BalanceCard amountMinor={summary.balanceMinor} />

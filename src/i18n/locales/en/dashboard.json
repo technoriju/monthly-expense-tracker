@@ -29,7 +29,9 @@
   "summary": {
     "income": "Income",
     "expense": "Expense",
-    "remainingBalance": "Remaining Balance"
+    "remainingBalance": "Remaining Balance",
+    "addIncomeHint": "Opens add income screen",
+    "addExpenseHint": "Opens add expense screen"
   },
   "chart": {
     "title": "Monthly Expenses",
