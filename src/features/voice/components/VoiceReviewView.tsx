@@ -3,7 +3,7 @@ import { Mic, MicOff } from 'lucide-react-native';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, useWindowDimensions, View } from 'react-native';
 
 import {
   AppButton,
@@ -83,6 +83,8 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
     date: uncertain.has('date') ? t('review.uncertain.date') : undefined,
   };
   const saving = isSubmitting || form.formState.isSubmitting;
+  const { height } = useWindowDimensions();
+  const isCompact = height < 850;
 
   return (
     <KeyboardAvoidingView
@@ -112,6 +114,7 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
           onRetryCategories={retryCategories}
           onAddCategory={addCategory}
           hints={hints}
+          compact={isCompact}
         />
 
         <View style={styles.actions}>

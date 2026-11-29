@@ -22,6 +22,8 @@ export interface AppScreenProps {
   scrollRef?: Ref<ScrollViewInstance>;
   /** Fixed content below the scroll area, full width (e.g. an ad banner above the tab bar). */
   footer?: ReactNode;
+  /** Whether the ScrollView bounces when reaching the edge. */
+  bounces?: boolean;
 }
 
 /** Screen wrapper: background, safe areas, horizontal gutter, optional scrolling. */
@@ -33,6 +35,7 @@ export function AppScreen({
   contentStyle,
   scrollRef,
   footer,
+  bounces,
 }: AppScreenProps) {
   const styles = useStyles();
   return (
@@ -44,7 +47,8 @@ export function AppScreen({
           style={styles.flex}
           contentContainerStyle={[styles.content, contentStyle]}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+          bounces={bounces}>
           {children}
         </ScrollView>
       ) : (

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { KeyboardAvoidingView, useWindowDimensions, View } from 'react-native';
 
 import {
   AppButton,
@@ -27,12 +27,20 @@ export type TransactionFormMode =
 
 /**
  * Add / Edit Transaction screen body (design-reference row 1, col 4).
+ * Fits into a single screen across device sizes, allowing scrolling on very small screens.
  * No category is pre-selected on create: the user must choose one deliberately.
  */
 export function TransactionFormView({ mode }: { mode: TransactionFormMode }) {
   const styles = useStyles();
   const { t } = useTranslation('transactions');
   const confirmDelete = useDeleteTransaction();
+  const { height } = useWindowDimensions();
+
+  // Screen height thresholds:
+  // Compact on any device <= 850pt to ensure entire form fits without scrolling
+  // Very small on devices <= 680pt (e.g. iPhone SE)
+  const isCompact = height < 850;
+  const isVerySmall = height < 680;
 
   const defaults: TransactionFormValues =
     mode.kind === 'edit'
@@ -79,7 +87,12 @@ export function TransactionFormView({ mode }: { mode: TransactionFormMode }) {
       behavior="padding">
       <AppScreen
         scrollRef={scrollRef}
+        bounces={isVerySmall}
         edges={['top', 'left', 'right', 'bottom']}
+        contentStyle={[
+          styles.screenContent,
+          isCompact && styles.screenContentCompact,
+        ]}
         header={
           <AppHeader
             title={title}
@@ -96,45 +109,52 @@ export function TransactionFormView({ mode }: { mode: TransactionFormMode }) {
             }
           />
         }>
-        <Controller
-          control={control}
-          name="type"
-          render={({ field }) => (
-            <AppSegmentedControl
-              accessibilityLabel={t('type.label')}
-              value={field.value}
-              onChange={changeType}
-              options={[
-                { value: 'expense', label: t('type.expense') },
-                { value: 'income', label: t('type.income') },
-              ]}
+        <View style={[styles.mainSection, isCompact && styles.mainSectionCompact]}>
+          <Controller
+            control={control}
+            name="type"
+            render={({ field }) => (
+              <AppSegmentedControl
+                accessibilityLabel={t('type.label')}
+                value={field.value}
+                onChange={changeType}
+                options={[
+                  { value: 'expense', label: t('type.expense') },
+                  { value: 'income', label: t('type.income') },
+                ]}
+              />
+            )}
+          />
+
+          <TransactionFormFields
+            control={control}
+            categories={categories}
+            categoriesLoading={categoriesLoading}
+            categoriesError={categoriesError}
+            onRetryCategories={retryCategories}
+            onAddCategory={addCategory}
+            compact={isCompact}
+          />
+        </View>
+
+        <View style={styles.actionsRow}>
+          <View style={styles.cancelAction}>
+            <AppButton
+              label={t('actions.cancel')}
+              variant="ghost"
+              onPress={() => router.back()}
+              disabled={isSubmitting}
+              fullWidth
             />
-          )}
-        />
-
-        <TransactionFormFields
-          control={control}
-          categories={categories}
-          categoriesLoading={categoriesLoading}
-          categoriesError={categoriesError}
-          onRetryCategories={retryCategories}
-          onAddCategory={addCategory}
-        />
-
-        <View style={styles.actions}>
-          <AppButton
-            label={t('actions.save')}
-            onPress={() => void submit()}
-            loading={isSubmitting || formState.isSubmitting}
-            fullWidth
-          />
-          <AppButton
-            label={t('actions.cancel')}
-            variant="ghost"
-            onPress={() => router.back()}
-            disabled={isSubmitting}
-            fullWidth
-          />
+          </View>
+          <View style={styles.saveAction}>
+            <AppButton
+              label={t('actions.save')}
+              onPress={() => void submit()}
+              loading={isSubmitting || formState.isSubmitting}
+              fullWidth
+            />
+          </View>
         </View>
       </AppScreen>
     </KeyboardAvoidingView>
@@ -143,5 +163,32 @@ export function TransactionFormView({ mode }: { mode: TransactionFormMode }) {
 
 const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
-  actions: { gap: t.spacing.sm },
+  screenContent: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+    paddingBottom: t.spacing.md,
+    gap: t.spacing.md,
+  },
+  screenContentCompact: {
+    paddingBottom: t.spacing.xs,
+    gap: t.spacing.xs,
+  },
+  mainSection: {
+    gap: t.spacing.md,
+  },
+  mainSectionCompact: {
+    gap: t.spacing.xs,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.spacing.sm,
+    paddingTop: t.spacing.xs,
+  },
+  cancelAction: {
+    flex: 1,
+  },
+  saveAction: {
+    flex: 1.5,
+  },
 }));

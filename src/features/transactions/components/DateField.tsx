@@ -20,6 +20,7 @@ export interface DateFieldProps {
   error?: string;
   minimumDate?: IsoDate;
   maximumDate?: IsoDate;
+  compact?: boolean;
 }
 
 /**
@@ -34,6 +35,7 @@ export function DateField({
   error,
   minimumDate,
   maximumDate,
+  compact = false,
 }: DateFieldProps) {
   const styles = useStyles();
   const { t } = useTranslation('transactions');
@@ -64,8 +66,8 @@ export function DateField({
   };
 
   return (
-    <View style={styles.root}>
-      <AppText variant="bodyMedium">{label}</AppText>
+    <View style={[styles.root, compact && styles.rootCompact]}>
+      <AppText variant={compact ? 'bodySmall' : 'bodyMedium'}>{label}</AppText>
       <Pressable
         onPress={open}
         accessibilityRole="button"
@@ -73,17 +75,18 @@ export function DateField({
         accessibilityHint={error ?? t('fields.dateHint')}
         style={({ pressed }) => [
           styles.field,
+          compact && styles.fieldCompact,
           error ? styles.errored : null,
           pressed && styles.pressed,
         ]}>
         <AppText
-          variant="body"
+          variant={compact ? 'bodySmall' : 'body'}
           color={value ? 'textPrimary' : 'textMuted'}
           style={styles.value}
           numberOfLines={1}>
           {display}
         </AppText>
-        <AppIcon icon={CalendarDays} size="md" color="textSecondary" />
+        <AppIcon icon={CalendarDays} size={compact ? 'sm' : 'md'} color="textSecondary" />
       </Pressable>
       {error ? (
         <AppText variant="bodySmall" color="expenseText" accessibilityLiveRegion="polite">
@@ -125,6 +128,7 @@ export function DateField({
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.spacing.sm },
+  rootCompact: { gap: t.spacing.xs },
   field: {
     minHeight: t.layout.inputHeight,
     flexDirection: 'row',
@@ -135,6 +139,10 @@ const useStyles = makeStyles((t) => ({
     borderWidth: t.layout.borderWidth,
     borderColor: t.colors.border,
     backgroundColor: t.colors.surface,
+  },
+  fieldCompact: {
+    minHeight: 40,
+    paddingHorizontal: t.spacing.md,
   },
   value: { flex: 1 },
   errored: { borderColor: t.colors.expense },

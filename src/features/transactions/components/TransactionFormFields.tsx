@@ -41,6 +41,7 @@ export interface TransactionFormFieldsProps {
   /** Creates a custom category of the current type (Add category tile). */
   onAddCategory: (name: string) => Promise<Category>;
   hints?: TransactionFieldHints;
+  compact?: boolean;
 }
 
 /**
@@ -55,6 +56,7 @@ export function TransactionFormFields({
   onRetryCategories,
   onAddCategory,
   hints = {},
+  compact = false,
 }: TransactionFormFieldsProps) {
   const styles = useStyles();
   const type = useWatch({ control, name: 'type' });
@@ -69,8 +71,8 @@ export function TransactionFormFields({
         control={control}
         name="categoryId"
         render={({ field, fieldState }) => (
-          <View style={styles.group}>
-            <AppText variant="bodyMedium">{t('fields.category')}</AppText>
+          <View style={[styles.group, compact && styles.groupCompact]}>
+            <AppText variant={compact ? 'bodySmall' : 'bodyMedium'}>{t('fields.category')}</AppText>
             {categoriesLoading ? (
               <AppLoading />
             ) : categoriesError ? (
@@ -90,6 +92,7 @@ export function TransactionFormFields({
             ) : (
               <View style={fieldState.error ? styles.gridErrored : null}>
                 <CategoryQuickPicker
+                  compact={compact}
                   accessibilityLabel={t('fields.category')}
                   type={type}
                   categories={categories}
@@ -110,56 +113,65 @@ export function TransactionFormFields({
         )}
       />
 
-      <View style={styles.fields}>
-        <Controller
-          control={control}
-          name="amount"
-          render={({ field, fieldState }) => (
-            <AppInput
-              label={t('fields.amount')}
-              placeholder={t('fields.amountPlaceholder')}
-              prefix={
-                <AppText variant="bodyMedium" color="textSecondary">
-                  {getCurrencyInfo(currency).symbol}
-                </AppText>
-              }
-              keyboardType="decimal-pad"
-              inputMode="decimal"
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={errorText(fieldState.error?.message)}
-              helperText={hints.amount}
-              returnKeyType="done"
+      <View style={[styles.fields, compact && styles.fieldsCompact]}>
+        <View style={styles.row}>
+          <View style={styles.col}>
+            <Controller
+              control={control}
+              name="amount"
+              render={({ field, fieldState }) => (
+                <AppInput
+                  compact={compact}
+                  label={t('fields.amount')}
+                  placeholder={t('fields.amountPlaceholder')}
+                  prefix={
+                    <AppText variant={compact ? 'bodySmall' : 'bodyMedium'} color="textSecondary">
+                      {getCurrencyInfo(currency).symbol}
+                    </AppText>
+                  }
+                  keyboardType="decimal-pad"
+                  inputMode="decimal"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={errorText(fieldState.error?.message)}
+                  helperText={hints.amount}
+                  returnKeyType="done"
+                />
+              )}
             />
-          )}
-        />
+          </View>
 
-        <Controller
-          control={control}
-          name="occurredOn"
-          render={({ field, fieldState }) => (
-            <View style={styles.group}>
-              <DateField
-                label={t('fields.date')}
-                value={field.value}
-                onChange={field.onChange}
-                error={errorText(fieldState.error?.message)}
-              />
-              {!fieldState.error && hints.date ? (
-                <AppText variant="bodySmall" color="accentText">
-                  {hints.date}
-                </AppText>
-              ) : null}
-            </View>
-          )}
-        />
+          <View style={styles.col}>
+            <Controller
+              control={control}
+              name="occurredOn"
+              render={({ field, fieldState }) => (
+                <View style={[styles.group, compact && styles.groupCompact]}>
+                  <DateField
+                    compact={compact}
+                    label={t('fields.date')}
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={errorText(fieldState.error?.message)}
+                  />
+                  {!fieldState.error && hints.date ? (
+                    <AppText variant="bodySmall" color="accentText">
+                      {hints.date}
+                    </AppText>
+                  ) : null}
+                </View>
+              )}
+            />
+          </View>
+        </View>
 
         <Controller
           control={control}
           name="note"
           render={({ field, fieldState }) => (
             <AppInput
+              compact={compact}
               label={t('fields.note')}
               placeholder={t('fields.notePlaceholder')}
               value={field.value}
@@ -176,7 +188,7 @@ export function TransactionFormFields({
           control={control}
           name="paymentMethod"
           render={({ field }) => (
-            <PaymentMethodField value={field.value} onChange={field.onChange} />
+            <PaymentMethodField compact={compact} value={field.value} onChange={field.onChange} />
           )}
         />
       </View>
@@ -228,7 +240,11 @@ function SaveError({ control }: { control: Control<TransactionFormValues> }) {
 
 const useStyles = makeStyles((t) => ({
   group: { gap: t.spacing.sm },
+  groupCompact: { gap: 2 },
   fields: { gap: t.spacing.lg },
+  fieldsCompact: { gap: t.spacing.sm },
+  row: { flexDirection: 'row', gap: t.spacing.sm },
+  col: { flex: 1 },
   inlineError: { gap: t.spacing.sm, alignItems: 'flex-start' },
   gridErrored: {
     borderRadius: t.radius.lg,

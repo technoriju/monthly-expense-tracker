@@ -15,6 +15,8 @@ export interface AppInputProps extends Omit<TextInputProps, 'style' | 'placehold
   prefix?: ReactNode;
   error?: string;
   helperText?: string;
+  /** More compact vertical padding and height for space-constrained layouts. */
+  compact?: boolean;
 }
 
 export function AppInput({
@@ -23,6 +25,7 @@ export function AppInput({
   prefix,
   error,
   helperText,
+  compact = false,
   multiline,
   onFocus,
   onBlur,
@@ -30,20 +33,21 @@ export function AppInput({
 }: AppInputProps) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const typeStyle = useTypeStyle('body');
+  const typeStyle = useTypeStyle(compact ? 'bodySmall' : 'body');
   const [focused, setFocused] = useState(false);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, compact && styles.rootCompact]}>
       {labelHidden ? null : (
-        <AppText variant="bodyMedium" color="textPrimary">
+        <AppText variant={compact ? 'bodySmall' : 'bodyMedium'} color="textPrimary">
           {label}
         </AppText>
       )}
       <View
         style={[
           styles.field,
-          multiline && styles.multiline,
+          compact && styles.fieldCompact,
+          multiline && (compact ? styles.multilineCompact : styles.multiline),
           focused && styles.focused,
           error ? styles.errored : null,
         ]}>
@@ -53,7 +57,12 @@ export function AppInput({
           accessibilityHint={error ?? helperText}
           placeholderTextColor={colors.textMuted}
           multiline={multiline}
-          style={[typeStyle, styles.input, multiline && styles.multilineInput]}
+          style={[
+            typeStyle,
+            styles.input,
+            compact && styles.inputCompact,
+            multiline && styles.multilineInput,
+          ]}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -80,6 +89,7 @@ export function AppInput({
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.spacing.sm },
+  rootCompact: { gap: t.spacing.xs },
   field: {
     minHeight: t.layout.inputHeight,
     flexDirection: 'row',
@@ -91,13 +101,25 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.border,
     backgroundColor: t.colors.surface,
   },
+  fieldCompact: {
+    minHeight: 40,
+    paddingHorizontal: t.spacing.md,
+  },
   multiline: { minHeight: t.layout.noteInputHeight, alignItems: 'flex-start' },
+  multilineCompact: {
+    minHeight: 36,
+    maxHeight: 64,
+    alignItems: 'flex-start',
+  },
   prefix: { justifyContent: 'center' },
   input: {
     flex: 1,
     paddingVertical: t.spacing.md,
     color: t.colors.textPrimary,
     textAlign: 'auto',
+  },
+  inputCompact: {
+    paddingVertical: 2,
   },
   multilineInput: { textAlignVertical: 'top' },
   focused: { borderColor: t.colors.primary },

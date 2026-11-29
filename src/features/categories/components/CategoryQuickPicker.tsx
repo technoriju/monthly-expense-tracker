@@ -25,6 +25,8 @@ export interface CategoryQuickPickerProps {
   onAddCategory?: (name: string) => Promise<Category>;
   /** Already-translated name of the group (screen-reader label). */
   accessibilityLabel: string;
+  /** Use smaller cells, icons and gaps for space-constrained layouts. */
+  compact?: boolean;
 }
 
 /**
@@ -41,6 +43,7 @@ export function CategoryQuickPicker({
   onSelect,
   onAddCategory,
   accessibilityLabel,
+  compact = false,
 }: CategoryQuickPickerProps) {
   const cellStyles = useCellStyles();
   const styles = useStyles();
@@ -69,32 +72,35 @@ export function CategoryQuickPicker({
   return (
     <>
       <View
-        style={cellStyles.grid}
+        style={[cellStyles.grid, compact && cellStyles.gridCompact]}
         accessibilityRole="radiogroup"
         accessibilityLabel={accessibilityLabel}>
         {quick.map((category) => (
           <CategoryCell
             key={category.id}
-            icon={<CategoryIcon category={category} />}
+            icon={<CategoryIcon category={category} size={compact ? 'sm' : 'md'} />}
             label={nameOf(category)}
             selected={category.id === selectedId}
             onPress={() => onSelect(category.id)}
+            compact={compact}
           />
         ))}
         {otherTile ? (
           <CategoryCell
-            icon={<CategoryIcon category={otherTile} />}
+            icon={<CategoryIcon category={otherTile} size={compact ? 'sm' : 'md'} />}
             label={nameOf(otherTile)}
             selected={otherTile.id === selectedId}
             onPress={openOther}
             accessibilityHint={t('quickCategories.otherHint')}
+            compact={compact}
           />
         ) : null}
         {onAddCategory ? (
           <CategoryCell
+            compact={compact}
             icon={
-              <View style={styles.addIcon}>
-                <AppIcon icon={Plus} size="md" color="primary" />
+              <View style={[styles.addIcon, compact && styles.addIconSm]}>
+                <AppIcon icon={Plus} size={compact ? 'sm' : 'md'} color="primary" />
               </View>
             }
             label={t('quickCategories.add')}
@@ -137,5 +143,9 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  addIconSm: {
+    width: 30,
+    height: 30,
   },
 }));
