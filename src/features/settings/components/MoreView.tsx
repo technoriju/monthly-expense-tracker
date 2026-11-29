@@ -5,6 +5,7 @@ import {
   FileSpreadsheet,
   History,
   LifeBuoy,
+  PiggyBank,
   Settings,
   Shapes,
 } from 'lucide-react-native';
@@ -26,6 +27,12 @@ export function MoreView() {
           label={t('more.categories')}
           hint={t('more.categoriesHint')}
           onPress={() => router.push('/categories')}
+        />
+        <SettingsRow
+          icon={PiggyBank}
+          label={t('more.budgets')}
+          hint={t('more.budgetsHint')}
+          onPress={() => router.push('/budgets')}
         />
         <SettingsRow
           icon={Bell}

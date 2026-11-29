@@ -1,5 +1,4 @@
 import {
-  Bell,
   Calendar,
   Clock,
   Database,
@@ -14,13 +13,9 @@ import { SettingsRow } from '@/features/settings/components/SettingsRow';
 import { SettingsSection } from '@/features/settings/components/SettingsSection';
 import { settingsService } from '@/features/settings/services/settingsService';
 import { useSettingsStore } from '@/store/settingsStore';
-import { useUiStore } from '@/store/uiStore';
 import { makeStyles, useTheme } from '@/theme';
 
-import {
-  requestNotificationPermission,
-  sendTestNotification,
-} from '../services/notificationService';
+import { requestNotificationPermission } from '../services/notificationService';
 import type { NotificationPreferenceKey } from '../types';
 
 export function NotificationsSettingsView() {
@@ -28,7 +23,6 @@ export function NotificationsSettingsView() {
   const { colors } = useTheme();
   const styles = useStyles();
   const preferences = useSettingsStore((s) => s.notificationPreferences);
-  const showToast = useUiStore((s) => s.showToast);
 
   const handleToggle = async (key: NotificationPreferenceKey, value: boolean) => {
     if (key === 'dailyReminder' || key === 'backupReminder') {
@@ -41,15 +35,6 @@ export function NotificationsSettingsView() {
       if (!granted) {
         await settingsService.setNotificationPreferences({ [key]: false });
       }
-    }
-  };
-
-  const handleSendTestNotification = async () => {
-    const sent = await sendTestNotification();
-    if (sent) {
-      showToast(t('notifications.testNotificationSent'));
-    } else {
-      showToast(t('notifications.testNotificationFailed'), 'error');
     }
   };
 
@@ -128,15 +113,6 @@ export function NotificationsSettingsView() {
               />
             </View>
           }
-        />
-      </SettingsSection>
-
-      <SettingsSection title={t('notifications.testSection')}>
-        <SettingsRow
-          icon={Bell}
-          label={t('notifications.testNotification')}
-          hint={t('notifications.testNotificationHint')}
-          onPress={() => void handleSendTestNotification()}
         />
       </SettingsSection>
 

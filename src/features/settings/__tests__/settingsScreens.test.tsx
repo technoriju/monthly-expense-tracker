@@ -297,6 +297,7 @@ describe('MoreView', () => {
     expect(screen.getByText('Data management')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Categories'));
+    await fireEvent.press(screen.getByText('Budgets'));
     await fireEvent.press(screen.getByText('Notifications'));
     await fireEvent.press(screen.getByText('Settings'));
     await fireEvent.press(screen.getByText('Help & Support'));
@@ -306,6 +307,7 @@ describe('MoreView', () => {
 
     expect(jest.mocked(router.push).mock.calls.map((c) => c[0])).toEqual([
       '/categories',
+      '/budgets',
       '/settings/notifications',
       '/settings',
       '/help',

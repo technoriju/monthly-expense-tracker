@@ -101,12 +101,4 @@ describe('NotificationsSettingsView', () => {
 
     expect(spy).toHaveBeenCalledWith({ budgetAlerts: false });
   });
-
-  it('triggers test notification when test row is pressed', async () => {
-    await renderScreen(<NotificationsSettingsView />);
-
-    expect(screen.getByText('Send test notification')).toBeTruthy();
-    const testRow = screen.getByText('Send test notification');
-    fireEvent.press(testRow);
-  });
 });

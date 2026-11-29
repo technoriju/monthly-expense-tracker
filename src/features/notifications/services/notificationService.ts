@@ -226,23 +226,3 @@ export async function initializeNotificationService(): Promise<() => void> {
     return () => {};
   }
 }
-
-/** Sends an immediate test notification with sound to verify system works on this device. */
-export async function sendTestNotification(): Promise<boolean> {
-  const hasPermission = await requestNotificationPermission();
-  if (!hasPermission) return false;
-
-  await setupNotificationChannels();
-
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'Khoroch Test Notification',
-      body: 'Notifications and sound are working properly!',
-      data: { url: '/settings/notifications' },
-      ...(Platform.OS === 'android' ? { channelId: NOTIFICATION_CHANNELS.budgetAlerts } : {}),
-    },
-    trigger: null,
-  }).catch(() => {});
-
-  return true;
-}

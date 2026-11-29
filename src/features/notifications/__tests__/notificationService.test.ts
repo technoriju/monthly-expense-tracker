@@ -8,7 +8,6 @@ import {
   configureNotificationHandler,
   NOTIFICATION_IDS,
   requestNotificationPermission,
-  sendTestNotification,
   setupNotificationChannels,
   syncScheduledNotifications,
 } from '../services/notificationService';
@@ -139,19 +138,5 @@ describe('notificationService', () => {
 
     await checkAndNotifyBudgetAlert('2026-11-29');
     expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
-  });
-
-  it('sends an immediate test notification with sound when requested', async () => {
-    const result = await sendTestNotification();
-    expect(result).toBe(true);
-    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
-      expect.objectContaining({
-        content: expect.objectContaining({
-          title: 'Khoroch Test Notification',
-          body: expect.stringContaining('properly'),
-        }),
-        trigger: null,
-      }),
-    );
   });
 });
