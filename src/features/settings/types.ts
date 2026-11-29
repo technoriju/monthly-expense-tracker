@@ -8,6 +8,7 @@ export const SETTING_KEYS = {
   appLockMethod: 'appLockMethod',
   profileName: 'profileName',
   defaultTransactionType: 'defaultTransactionType',
+  notificationPreferences: 'notificationPreferences',
   // Device-only app-update state (not in backups; see features/app-update).
   updatePolicyCache: 'updatePolicyCache',
   updateDismissedVersion: 'updateDismissedVersion',

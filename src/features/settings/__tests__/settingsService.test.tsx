@@ -169,3 +169,23 @@ describe('currency', () => {
     expect(useSettingsStore.getState().currency).toBe('USD');
   });
 });
+
+describe('notificationPreferences', () => {
+  it('defaults to all on and keeps mandatory reminders active', async () => {
+    expect(useSettingsStore.getState().notificationPreferences.dailyReminder).toBe(true);
+    expect(useSettingsStore.getState().notificationPreferences.budgetAlerts).toBe(true);
+    expect(useSettingsStore.getState().notificationPreferences.backupReminder).toBe(true);
+
+    // Optional preference toggles off
+    await settingsService.setNotificationPreferences({ budgetAlerts: false });
+    expect(useSettingsStore.getState().notificationPreferences.budgetAlerts).toBe(false);
+
+    // Mandatory reminders cannot be toggled off
+    await settingsService.setNotificationPreferences({
+      dailyReminder: false,
+      backupReminder: false,
+    });
+    expect(useSettingsStore.getState().notificationPreferences.dailyReminder).toBe(true);
+    expect(useSettingsStore.getState().notificationPreferences.backupReminder).toBe(true);
+  });
+});

@@ -12,6 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { Preloader } from '@/components/layout/Preloader';
 import { AppEmptyState, AppScreen, AppToast } from '@/components/ui';
 import { initializeAds } from '@/features/ads/services/adsService';
+import { initializeNotificationService } from '@/features/notifications/services/notificationService';
 import { MandatoryUpdateScreen } from '@/features/app-update/components/MandatoryUpdateScreen';
 import { OptionalUpdateSheet } from '@/features/app-update/components/OptionalUpdateSheet';
 import { useUpdateGate } from '@/features/app-update/hooks/useUpdateGate';
@@ -45,6 +46,18 @@ export default function RootLayout() {
   useEffect(() => {
     if (appUsable) void initializeAds();
   }, [appUsable]);
+
+  useEffect(() => {
+    if (status === 'ready' && onboardingDone) {
+      let cleanup: (() => void) | undefined;
+      void initializeNotificationService().then((c) => {
+        cleanup = c;
+      });
+      return () => {
+        cleanup?.();
+      };
+    }
+  }, [status, onboardingDone]);
 
   if (status === 'loading' || !preloaderElapsed) return <Preloader />;
 

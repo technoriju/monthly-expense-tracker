@@ -101,6 +101,12 @@
         }
       ],
       "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#5B2ED6"
+        }
+      ],
       "./plugins/withOptionalHardwareFeatures"
     ],
     "experiments": {

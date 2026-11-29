@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import {
+  Bell,
   Coins,
   DatabaseBackup,
   FileSpreadsheet,
@@ -61,6 +62,11 @@ export function SettingsView() {
           label={t('currency.label')}
           value={`${getCurrencyInfo(currency).flag} ${getCurrencyInfo(currency).symbol} ${t(`currency.names.${currency}`)}`}
           onPress={() => router.push('/settings/currency')}
+        />
+        <SettingsRow
+          icon={Bell}
+          label={t('notifications.title')}
+          onPress={() => router.push('/settings/notifications')}
         />
       </SettingsSection>
 

@@ -1,4 +1,9 @@
 import { settingsRepository } from '@/database';
+import { syncScheduledNotifications } from '@/features/notifications/services/notificationService';
+import {
+  DEFAULT_NOTIFICATION_PREFERENCES,
+  type NotificationPreferences,
+} from '@/features/notifications/types';
 import { isAppLockMethod, type AppLockMethod } from '@/features/security/types';
 import { changeUiLanguage } from '@/i18n';
 import {
@@ -51,6 +56,15 @@ export const settingsService = {
     const storedType = stored[SETTING_KEYS.defaultTransactionType];
     const defaultTransactionType: TransactionType =
       storedType === 'income' || storedType === 'expense' ? storedType : 'expense';
+    const storedNotifs = stored[SETTING_KEYS.notificationPreferences];
+    const notificationPreferences: NotificationPreferences = {
+      ...DEFAULT_NOTIFICATION_PREFERENCES,
+      ...(typeof storedNotifs === 'object' && storedNotifs !== null
+        ? (storedNotifs as Partial<NotificationPreferences>)
+        : {}),
+      dailyReminder: true,
+      backupReminder: true,
+    };
 
     await changeUiLanguage(uiLanguage);
     useSettingsStore.getState().applySettings({
@@ -62,6 +76,7 @@ export const settingsService = {
       appLockMethod,
       profileName,
       defaultTransactionType,
+      notificationPreferences,
     });
   },
 
@@ -129,5 +144,25 @@ export const settingsService = {
     if (type !== 'expense' && type !== 'income') return;
     await settingsRepository.set(SETTING_KEYS.defaultTransactionType, type);
     useSettingsStore.getState().applySettings({ defaultTransactionType: type });
+  },
+
+  /** Persists notification preferences (store first to prevent UI switch jump, then DB). */
+  async setNotificationPreferences(patch: Partial<NotificationPreferences>): Promise<void> {
+    const current = useSettingsStore.getState().notificationPreferences;
+    const updated: NotificationPreferences = {
+      ...current,
+      ...patch,
+      dailyReminder: true,
+      backupReminder: true,
+    };
+    useSettingsStore.getState().applySettings({ notificationPreferences: updated });
+
+    try {
+      await settingsRepository.set(SETTING_KEYS.notificationPreferences, updated);
+      void syncScheduledNotifications(updated);
+    } catch (err) {
+      useSettingsStore.getState().applySettings({ notificationPreferences: current });
+      throw err;
+    }
   },
 };

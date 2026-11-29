@@ -1,5 +1,6 @@
 import { categoryRepository, transactionRepository } from '@/database';
 import { getCategoryName } from '@/features/categories/categoryName';
+import { checkAndNotifyBudgetAlert } from '@/features/notifications/services/notificationService';
 import { i18n } from '@/i18n';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
@@ -71,6 +72,9 @@ export const transactionService = {
       voiceTranscript: options.voiceTranscript ?? null,
     });
     dataChanged();
+    if (created.type === 'expense') {
+      void checkAndNotifyBudgetAlert(created.occurredOn).catch(() => {});
+    }
     return created;
   },
 
@@ -79,6 +83,9 @@ export const transactionService = {
     const updated = await transactionRepository.update(id, valid);
     if (!updated) throw new TransactionError('notFound');
     dataChanged();
+    if (valid.type === 'expense') {
+      void checkAndNotifyBudgetAlert(valid.occurredOn).catch(() => {});
+    }
   },
 
   async remove(id: number): Promise<void> {

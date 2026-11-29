@@ -210,5 +210,26 @@
     "authFailed": "Could not verify. Please try again.",
     "turnedOn": "App lock is on",
     "turnedOff": "App lock is off"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "rowHint": "Reminders, budget warnings & summaries",
+    "section": "Alerts & Reminders",
+    "dailyReminder": "Daily expense reminder",
+    "dailyReminderHint": "Evening reminder if you have not logged expenses today",
+    "budgetAlerts": "Budget warnings",
+    "budgetAlertsHint": "Alert when spending reaches 80%, 90% or 100% of limits",
+    "weeklyDigest": "Weekly summary",
+    "weeklyDigestHint": "Recap of your weekly spending every Sunday",
+    "monthlyReview": "Month-start & review",
+    "monthlyReviewHint": "Remind to plan budgets on the 1st of every month",
+    "backupReminder": "Backup reminder",
+    "backupReminderHint": "Remind every 14 days to keep offline records safe",
+    "offlineNotice": "Notifications are scheduled and triggered 100% on this device. No data is sent to any server.",
+    "testSection": "Test",
+    "testNotification": "Send test notification",
+    "testNotificationHint": "Verify notification banner and alert sound on this device",
+    "testNotificationSent": "Test notification sent! Check your notification tray.",
+    "testNotificationFailed": "Notification permission was denied."
   }
 }

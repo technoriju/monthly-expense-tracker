@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import {
+  Bell,
   DatabaseBackup,
   FileSpreadsheet,
   History,
@@ -25,6 +26,12 @@ export function MoreView() {
           label={t('more.categories')}
           hint={t('more.categoriesHint')}
           onPress={() => router.push('/categories')}
+        />
+        <SettingsRow
+          icon={Bell}
+          label={t('notifications.title')}
+          hint={t('notifications.rowHint')}
+          onPress={() => router.push('/settings/notifications')}
         />
         <SettingsRow
           icon={Settings}

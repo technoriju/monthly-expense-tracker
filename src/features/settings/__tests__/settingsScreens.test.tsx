@@ -120,12 +120,14 @@ describe('SettingsView', () => {
     await fireEvent.press(screen.getByText('Export transactions'));
     await fireEvent.press(screen.getByText('Voice recognition'));
     await fireEvent.press(screen.getByText('Currency'));
+    await fireEvent.press(screen.getByText('Notifications'));
     expect(jest.mocked(router.push).mock.calls.map((c) => c[0])).toEqual([
       '/settings/backup',
       '/settings/restore',
       '/settings/export',
       '/settings/voice',
       '/settings/currency',
+      '/settings/notifications',
     ]);
   });
 
@@ -295,6 +297,7 @@ describe('MoreView', () => {
     expect(screen.getByText('Data management')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Categories'));
+    await fireEvent.press(screen.getByText('Notifications'));
     await fireEvent.press(screen.getByText('Settings'));
     await fireEvent.press(screen.getByText('Help & Support'));
     await fireEvent.press(screen.getByText('Back up data'));
@@ -303,6 +306,7 @@ describe('MoreView', () => {
 
     expect(jest.mocked(router.push).mock.calls.map((c) => c[0])).toEqual([
       '/categories',
+      '/settings/notifications',
       '/settings',
       '/help',
       '/settings/backup',
