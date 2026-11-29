@@ -25,6 +25,79 @@ export const SUPPORTED_CURRENCIES: readonly CurrencyInfo[] = Object.values(CURRE
 
 export const DEFAULT_CURRENCY: CurrencyCode = 'INR';
 
+export interface DeviceLocaleHint {
+  currencyCode?: string | null;
+  regionCode?: string | null;
+}
+
+const REGION_TO_CURRENCY: Record<string, CurrencyCode> = {
+  // US & territories
+  US: 'USD',
+  PR: 'USD',
+  VI: 'USD',
+  GU: 'USD',
+  AS: 'USD',
+  MP: 'USD',
+  // UK
+  GB: 'GBP',
+  // India
+  IN: 'INR',
+  // Canada & Australia
+  CA: 'CAD',
+  AU: 'AUD',
+  // Japan
+  JP: 'JPY',
+  // Bangladesh
+  BD: 'BDT',
+  // Eurozone & European microstates
+  DE: 'EUR',
+  FR: 'EUR',
+  IT: 'EUR',
+  ES: 'EUR',
+  NL: 'EUR',
+  BE: 'EUR',
+  AT: 'EUR',
+  PT: 'EUR',
+  FI: 'EUR',
+  IE: 'EUR',
+  GR: 'EUR',
+  SK: 'EUR',
+  EE: 'EUR',
+  LV: 'EUR',
+  LT: 'EUR',
+  SI: 'EUR',
+  CY: 'EUR',
+  MT: 'EUR',
+  LU: 'EUR',
+  HR: 'EUR',
+  AD: 'EUR',
+  MC: 'EUR',
+  SM: 'EUR',
+  VA: 'EUR',
+  ME: 'EUR',
+  XK: 'EUR',
+};
+
+/** Resolves the default currency: saved user preference first, then device locale/region, fallback to INR. */
+export function resolveInitialCurrency(
+  saved: unknown,
+  deviceLocales: readonly DeviceLocaleHint[] = [],
+): CurrencyCode {
+  if (isCurrencyCode(saved)) return saved;
+
+  for (const locale of deviceLocales) {
+    const currency = locale.currencyCode?.toUpperCase();
+    if (isCurrencyCode(currency)) return currency;
+
+    const region = locale.regionCode?.toUpperCase();
+    if (region && Object.hasOwn(REGION_TO_CURRENCY, region)) {
+      return REGION_TO_CURRENCY[region]!;
+    }
+  }
+
+  return DEFAULT_CURRENCY;
+}
+
 export function isCurrencyCode(value: unknown): value is CurrencyCode {
   return typeof value === 'string' && Object.hasOwn(CURRENCIES, value);
 }

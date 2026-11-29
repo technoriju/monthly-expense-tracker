@@ -12,7 +12,11 @@ import {
 import { useSettingsStore } from '@/store/settingsStore';
 import { isThemeMode, type ThemeMode } from '@/theme/theme';
 import type { CurrencyCode, TransactionType } from '@/types/money';
-import { DEFAULT_CURRENCY, isCurrencyCode } from '@/utils/money';
+import {
+  isCurrencyCode,
+  resolveInitialCurrency,
+  type DeviceLocaleHint,
+} from '@/utils/money';
 
 import { PROFILE_NAME_MAX_LENGTH, SETTING_KEYS } from '../types';
 
@@ -21,13 +25,16 @@ export const settingsService = {
    * Loads persisted settings into the store and applies the UI language.
    * Falls back to the device language, then English, when nothing is saved.
    */
-  async hydrate(deviceLanguageCodes: readonly (string | null)[]): Promise<void> {
+  async hydrate(
+    deviceLanguageCodes: readonly (string | null)[],
+    deviceLocales: readonly DeviceLocaleHint[] = [],
+  ): Promise<void> {
     const stored = await settingsRepository.getAll();
     const storedCurrency = stored[SETTING_KEYS.currency];
     const storedThemeMode = stored[SETTING_KEYS.themeMode];
 
     const uiLanguage = resolveInitialLanguage(stored[SETTING_KEYS.uiLanguage], deviceLanguageCodes);
-    const currency = isCurrencyCode(storedCurrency) ? storedCurrency : DEFAULT_CURRENCY;
+    const currency = resolveInitialCurrency(storedCurrency, deviceLocales);
     const themeMode = isThemeMode(storedThemeMode) ? storedThemeMode : 'system';
     const storedVoiceLanguage = stored[SETTING_KEYS.voiceLanguage];
     const voiceLanguage = isVoiceLanguage(storedVoiceLanguage)

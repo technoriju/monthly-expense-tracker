@@ -158,4 +158,14 @@ describe('currency', () => {
     // @ts-expect-error — runtime guard must reject values outside CurrencyCode.
     await expect(settingsService.setCurrency('XYZ')).rejects.toThrow();
   });
+
+  it('hydrates initial currency from device region when nothing is saved', async () => {
+    await settingsRepository.set('currency', null);
+    useSettingsStore.getState().applySettings({ currency: 'INR' });
+    await settingsService.hydrate(['en'], [{ regionCode: 'DE' }]);
+    expect(useSettingsStore.getState().currency).toBe('EUR');
+
+    await settingsService.hydrate(['en'], [{ regionCode: 'US' }]);
+    expect(useSettingsStore.getState().currency).toBe('USD');
+  });
 });

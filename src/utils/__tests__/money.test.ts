@@ -1,5 +1,5 @@
 import { formatMoney } from '../format';
-import { minorToInputString, parseAmountToMinor } from '../money';
+import { minorToInputString, parseAmountToMinor, resolveInitialCurrency } from '../money';
 
 describe('parseAmountToMinor (rupees → integer paise)', () => {
   it.each([
@@ -64,5 +64,32 @@ describe('paise → display (formatMoney)', () => {
     expect(parseAmountToMinor('¥500', 'JPY')).toBe(500);
     expect(minorToInputString(1_250, 'USD')).toBe('12.50');
     expect(minorToInputString(500, 'JPY')).toBe('500');
+  });
+});
+
+describe('resolveInitialCurrency', () => {
+  it('returns saved currency over device hints', () => {
+    expect(resolveInitialCurrency('EUR', [{ currencyCode: 'USD', regionCode: 'US' }])).toBe('EUR');
+  });
+
+  it('detects currency from system currencyCode', () => {
+    expect(resolveInitialCurrency(null, [{ currencyCode: 'USD' }])).toBe('USD');
+    expect(resolveInitialCurrency(null, [{ currencyCode: 'EUR' }])).toBe('EUR');
+    expect(resolveInitialCurrency(null, [{ currencyCode: 'GBP' }])).toBe('GBP');
+  });
+
+  it('detects currency from region/country code', () => {
+    expect(resolveInitialCurrency(null, [{ regionCode: 'US' }])).toBe('USD');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'DE' }])).toBe('EUR');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'FR' }])).toBe('EUR');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'GB' }])).toBe('GBP');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'IN' }])).toBe('INR');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'BD' }])).toBe('BDT');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'JP' }])).toBe('JPY');
+  });
+
+  it('falls back to DEFAULT_CURRENCY (INR) when unknown', () => {
+    expect(resolveInitialCurrency(null, [])).toBe('INR');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'ZZ' }])).toBe('INR');
   });
 });

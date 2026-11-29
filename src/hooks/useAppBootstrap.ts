@@ -22,7 +22,11 @@ export function useAppBootstrap(): { status: BootstrapStatus; retry: () => void 
     (async () => {
       try {
         await initializeDatabase();
-        await settingsService.hydrate(getLocales().map((l) => l.languageCode));
+        const locales = getLocales();
+        await settingsService.hydrate(
+          locales.map((l) => l.languageCode),
+          locales.map((l) => ({ currencyCode: l.currencyCode, regionCode: l.regionCode })),
+        );
         if (!cancelled) setDataStatus('ready');
       } catch (error) {
         console.error('App bootstrap failed', error);
