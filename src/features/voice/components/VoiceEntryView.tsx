@@ -126,7 +126,12 @@ export function VoiceEntryView() {
         ]}
       />
 
-      <View style={[styles.hero, isCompact && styles.heroCompact]}>
+      <View
+        style={[
+          styles.hero,
+          isCompact && styles.heroCompact,
+          isVerySmall && styles.heroVerySmall,
+        ]}>
         <MicButton
           size={micSize}
           listening={listening}
@@ -299,8 +304,9 @@ const useStyles = makeStyles((t) => ({
     gap: 4,
     paddingBottom: 2,
   },
-  hero: { alignItems: 'center', gap: t.spacing.xs, paddingTop: 0 },
-  heroCompact: { gap: 2 },
+  hero: { alignItems: 'center', gap: t.spacing.xs, paddingTop: t.spacing.xl },
+  heroCompact: { gap: 2, paddingTop: t.spacing.md },
+  heroVerySmall: { gap: 2, paddingTop: t.spacing.xs },
   texts: { alignItems: 'center', gap: 2 },
   transcript: { gap: 2 },
   transcriptCompact: { gap: 1 },
