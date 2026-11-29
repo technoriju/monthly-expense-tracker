@@ -11,7 +11,7 @@ import {
 } from '@/i18n/languages';
 import { useSettingsStore } from '@/store/settingsStore';
 import { isThemeMode, type ThemeMode } from '@/theme/theme';
-import type { TransactionType } from '@/types/money';
+import type { CurrencyCode, TransactionType } from '@/types/money';
 import { DEFAULT_CURRENCY, isCurrencyCode } from '@/utils/money';
 
 import { PROFILE_NAME_MAX_LENGTH, SETTING_KEYS } from '../types';
@@ -66,6 +66,15 @@ export const settingsService = {
     await settingsRepository.set(SETTING_KEYS.uiLanguage, code);
     await changeUiLanguage(code);
     useSettingsStore.getState().applySettings({ uiLanguage: code });
+  },
+
+  /** Persists the active currency (DB first), then updates the in-memory store. */
+  async setCurrency(currency: CurrencyCode): Promise<void> {
+    if (!isCurrencyCode(currency)) {
+      throw new Error(`Currency "${String(currency)}" is not supported.`);
+    }
+    await settingsRepository.set(SETTING_KEYS.currency, currency);
+    useSettingsStore.getState().applySettings({ currency });
   },
 
   /** Persists the theme preference (DB first), then applies it live. */

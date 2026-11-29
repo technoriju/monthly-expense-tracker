@@ -48,8 +48,9 @@ export function formatMoneyFallback(
   const divisor = 10 ** minorDigits;
   const whole = Math.floor(abs / divisor).toString();
   const fraction = (abs % divisor).toString().padStart(minorDigits, '0');
-  const grouped = groupIndian(whole);
-  const body = fractionDigits > 0 ? `${grouped}.${fraction}` : grouped;
+  const grouped =
+    currency === 'INR' || currency === 'BDT' ? groupIndian(whole) : groupStandard(whole);
+  const body = fractionDigits > 0 && minorDigits > 0 ? `${grouped}.${fraction}` : grouped;
   const sign =
     amountMinor < 0 && signDisplay !== 'never'
       ? '-'
@@ -59,6 +60,11 @@ export function formatMoneyFallback(
           ? '+'
           : '';
   return `${sign}${symbol}${body}`;
+}
+
+/** 1234567 → "1,234,567" */
+function groupStandard(digits: string): string {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 /** 1234567 → "12,34,567" */

@@ -142,3 +142,20 @@ describe('defaultTransactionType', () => {
     expect(useSettingsStore.getState().defaultTransactionType).toBe('income');
   });
 });
+
+describe('currency', () => {
+  it('persists the currency and restores it on the next hydrate', async () => {
+    await settingsService.setCurrency('USD');
+    expect(settingsRepository.set).toHaveBeenCalledWith('currency', 'USD');
+    expect(useSettingsStore.getState().currency).toBe('USD');
+
+    useSettingsStore.getState().applySettings({ currency: 'INR' });
+    await settingsService.hydrate(['en']);
+    expect(useSettingsStore.getState().currency).toBe('USD');
+  });
+
+  it('rejects unknown currency codes', async () => {
+    // @ts-expect-error — runtime guard must reject values outside CurrencyCode.
+    await expect(settingsService.setCurrency('XYZ')).rejects.toThrow();
+  });
+});

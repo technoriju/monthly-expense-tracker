@@ -57,4 +57,12 @@ describe('paise → display (formatMoney)', () => {
     expect(formatMoney(10_000_000, 'INR', 'en-IN')).toBe('₹1,00,000');
     expect(formatMoney(5, 'INR', 'en-IN')).toBe('₹0.05');
   });
+
+  it('handles multi-currency parsing and input strings', () => {
+    expect(parseAmountToMinor('$12.50', 'USD')).toBe(1_250);
+    expect(parseAmountToMinor('€99', 'EUR')).toBe(9_900);
+    expect(parseAmountToMinor('¥500', 'JPY')).toBe(500);
+    expect(minorToInputString(1_250, 'USD')).toBe('12.50');
+    expect(minorToInputString(500, 'JPY')).toBe('500');
+  });
 });

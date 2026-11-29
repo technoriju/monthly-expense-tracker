@@ -119,6 +119,8 @@ describe('parseAmount', () => {
 
   it('prefers the number next to a currency word', () => {
     expect(amount('bought 2 kg rice for 120 rupees').amountMinor).toBe(12_000);
+    expect(parseAmount(tokens('lunch was 15 dollars'), 'USD').amountMinor).toBe(1_500);
+    expect(parseAmount(tokens('coffee for 4 euros'), 'EUR').amountMinor).toBe(400);
   });
 
   it('does not invent an amount when none was spoken', () => {

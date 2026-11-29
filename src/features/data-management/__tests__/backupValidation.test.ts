@@ -172,7 +172,7 @@ describe('parseBackup', () => {
     ['non-ISO date', (d) => (d.transactions[0]!.occurredOn = '01/11/2026')],
     [
       'unknown currency',
-      (d) => ((d.transactions[0] as unknown as Record<string, unknown>).currency = 'USD'),
+      (d) => ((d.transactions[0] as unknown as Record<string, unknown>).currency = 'XYZ'),
     ],
     [
       'amount above the app ceiling',

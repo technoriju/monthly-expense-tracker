@@ -24,6 +24,7 @@ import { changeUiLanguage } from '@/i18n';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
 
+import { CurrencySelectView } from '../components/CurrencySelectView';
 import { SettingsView } from '../components/SettingsView';
 import { HelpView } from '../components/HelpView';
 import { MoreView } from '../components/MoreView';
@@ -118,11 +119,13 @@ describe('SettingsView', () => {
     await fireEvent.press(screen.getByText('Restore data'));
     await fireEvent.press(screen.getByText('Export transactions'));
     await fireEvent.press(screen.getByText('Voice recognition'));
+    await fireEvent.press(screen.getByText('Currency'));
     expect(jest.mocked(router.push).mock.calls.map((c) => c[0])).toEqual([
       '/settings/backup',
       '/settings/restore',
       '/settings/export',
       '/settings/voice',
+      '/settings/currency',
     ]);
   });
 
@@ -326,5 +329,18 @@ describe('Help & Support', () => {
       'https://wa.me/919330882613',
     ]);
     expect(screen.getByText('Is my data uploaded anywhere?')).toBeTruthy();
+  });
+});
+
+describe('CurrencySelectView', () => {
+  it('lists supported currencies and switches active currency', async () => {
+    await renderScreen(<CurrencySelectView />);
+    expect(screen.getByText(/Indian Rupee/)).toBeTruthy();
+    expect(screen.getByText(/US Dollar/)).toBeTruthy();
+    expect(screen.getByText(/Euro/)).toBeTruthy();
+
+    await fireEvent.press(screen.getByText(/US Dollar/));
+    expect(useSettingsStore.getState().currency).toBe('USD');
+    expect(await settingsRepository.get('currency')).toBe('USD');
   });
 });

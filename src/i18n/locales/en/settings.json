@@ -15,9 +15,17 @@
   },
   "currency": {
     "label": "Currency",
-    "hint": "Only Indian Rupee (INR) is supported for now",
+    "title": "Choose Currency",
+    "hint": "Amounts across the app will format with this currency.",
     "names": {
-      "INR": "Indian Rupee"
+      "INR": "Indian Rupee",
+      "USD": "US Dollar",
+      "EUR": "Euro",
+      "GBP": "British Pound",
+      "CAD": "Canadian Dollar",
+      "AUD": "Australian Dollar",
+      "JPY": "Japanese Yen",
+      "BDT": "Bangladeshi Taka"
     }
   },
   "theme": {

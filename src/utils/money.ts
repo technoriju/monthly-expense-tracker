@@ -2,15 +2,26 @@ import type { CurrencyCode, MinorAmount } from '@/types/money';
 
 import { normalizeDigits } from './digits';
 
-interface CurrencyInfo {
+export interface CurrencyInfo {
+  code: CurrencyCode;
   symbol: string;
-  /** Number of minor-unit digits (INR: 2 → 100 paise per rupee). */
+  flag: string;
+  /** Number of minor-unit digits (INR: 2 → 100 paise per rupee, JPY: 0). */
   minorDigits: number;
 }
 
 export const CURRENCIES: Record<CurrencyCode, CurrencyInfo> = {
-  INR: { symbol: '₹', minorDigits: 2 },
+  INR: { code: 'INR', symbol: '₹', flag: '🇮🇳', minorDigits: 2 },
+  USD: { code: 'USD', symbol: '$', flag: '🇺🇸', minorDigits: 2 },
+  EUR: { code: 'EUR', symbol: '€', flag: '🇪🇺', minorDigits: 2 },
+  GBP: { code: 'GBP', symbol: '£', flag: '🇬🇧', minorDigits: 2 },
+  CAD: { code: 'CAD', symbol: 'CA$', flag: '🇨🇦', minorDigits: 2 },
+  AUD: { code: 'AUD', symbol: 'A$', flag: '🇦🇺', minorDigits: 2 },
+  JPY: { code: 'JPY', symbol: '¥', flag: '🇯🇵', minorDigits: 0 },
+  BDT: { code: 'BDT', symbol: '৳', flag: '🇧🇩', minorDigits: 2 },
 };
+
+export const SUPPORTED_CURRENCIES: readonly CurrencyInfo[] = Object.values(CURRENCIES);
 
 export const DEFAULT_CURRENCY: CurrencyCode = 'INR';
 

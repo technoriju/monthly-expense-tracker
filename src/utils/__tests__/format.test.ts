@@ -30,6 +30,10 @@ describe('formatMoneyFallback', () => {
     expect(formatMoneyFallback(123_456_700, 'INR', 0, 'auto')).toBe('₹12,34,567');
   });
 
+  it('groups in thousands for standard currencies like USD', () => {
+    expect(formatMoneyFallback(123_456_700, 'USD', 0, 'auto')).toBe('$1,234,567');
+  });
+
   it('handles small amounts, paise and signs', () => {
     expect(formatMoneyFallback(50_000, 'INR', 0, 'auto')).toBe('₹500');
     expect(formatMoneyFallback(5, 'INR', 2, 'auto')).toBe('₹0.05');

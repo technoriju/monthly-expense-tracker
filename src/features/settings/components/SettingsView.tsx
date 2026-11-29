@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import {
+  Coins,
   DatabaseBackup,
   FileSpreadsheet,
   Globe,
   History,
-  IndianRupee,
   Info,
   LockKeyhole,
   Megaphone,
@@ -57,10 +57,10 @@ export function SettingsView() {
           onPress={() => router.push('/settings/theme')}
         />
         <SettingsRow
-          icon={IndianRupee}
+          icon={Coins}
           label={t('currency.label')}
-          value={`${getCurrencyInfo(currency).symbol} ${t(`currency.names.${currency}`)}`}
-          hint={t('currency.hint')}
+          value={`${getCurrencyInfo(currency).flag} ${getCurrencyInfo(currency).symbol} ${t(`currency.names.${currency}`)}`}
+          onPress={() => router.push('/settings/currency')}
         />
       </SettingsSection>
 
