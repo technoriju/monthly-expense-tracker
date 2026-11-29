@@ -77,6 +77,6 @@ export function DashboardView() {
 }
 
 const useStyles = makeStyles((t) => ({
-  group: { gap: t.spacing.md },
+  group: { gap: t.spacing.sm },
   summaryRow: { flexDirection: 'row', gap: t.spacing.md },
 }));

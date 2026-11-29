@@ -16,12 +16,17 @@ export function BalanceCard({ amountMinor }: { amountMinor: MinorAmount }) {
   const label = t('summary.remainingBalance');
 
   return (
-    <AppCard variant="primary" padding="xl" accessible accessibilityLabel={`${label}, ${amount}`}>
+    <AppCard
+      variant="primary"
+      padding="md"
+      style={styles.card}
+      accessible
+      accessibilityLabel={`${label}, ${amount}`}>
       <View style={styles.row}>
-        <AppIcon icon={Wallet} size="lg" color="onPrimaryMuted" />
+        <AppIcon icon={Wallet} size="md" color="onPrimaryMuted" />
         <View style={styles.center}>
           <AppText
-            variant="amountLarge"
+            variant="heading1"
             color="onPrimary"
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -32,13 +37,14 @@ export function BalanceCard({ amountMinor }: { amountMinor: MinorAmount }) {
             {label}
           </AppText>
         </View>
-        <AppIcon icon={TrendingUp} size="lg" color="onPrimaryMuted" mirrorInRTL />
+        <AppIcon icon={TrendingUp} size="md" color="onPrimaryMuted" mirrorInRTL />
       </View>
     </AppCard>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.md },
+  card: { paddingVertical: t.spacing.md, paddingHorizontal: t.spacing.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
   center: { flex: 1, alignItems: 'center' },
 }));

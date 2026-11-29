@@ -32,6 +32,7 @@ export function SummaryCard({
   const cardContent = (
     <AppCard
       variant={type}
+      padding="md"
       style={styles.card}
       accessible={!onPress}
       accessibilityLabel={`${label}, ${amount}`}
@@ -44,7 +45,7 @@ export function SummaryCard({
           strokeWidth={3}
         />
       </View>
-      <AppText variant="amountMedium" numberOfLines={1} adjustsFontSizeToFit constrainScale>
+      <AppText variant="heading3" numberOfLines={1} adjustsFontSizeToFit constrainScale>
         {amount}
       </AppText>
       <AppText variant="bodySmall" color="textSecondary" numberOfLines={1}>
@@ -74,12 +75,11 @@ const useStyles = makeStyles((t) => ({
   pressable: { flex: 1 },
   card: { flex: 1, width: '100%', alignItems: 'center', gap: t.spacing.xs },
   badge: {
-    width: t.layout.iconSize.xl,
-    height: t.layout.iconSize.xl,
+    width: t.layout.iconSize.lg,
+    height: t.layout.iconSize.lg,
     borderRadius: t.radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: t.spacing.xs,
   },
   badgeIncome: { backgroundColor: t.colors.income },
   badgeExpense: { backgroundColor: t.colors.expense },
