@@ -285,6 +285,30 @@ describe('ExportCsvView', () => {
   });
 });
 
+describe('MoreView', () => {
+  it('renders all sections and navigates to sub-screens', async () => {
+    await renderScreen(<MoreView />);
+    expect(screen.getByText('Manage')).toBeTruthy();
+    expect(screen.getByText('Data management')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Categories'));
+    await fireEvent.press(screen.getByText('Settings'));
+    await fireEvent.press(screen.getByText('Help & Support'));
+    await fireEvent.press(screen.getByText('Back up data'));
+    await fireEvent.press(screen.getByText('Restore data'));
+    await fireEvent.press(screen.getByText('Export transactions'));
+
+    expect(jest.mocked(router.push).mock.calls.map((c) => c[0])).toEqual([
+      '/categories',
+      '/settings',
+      '/help',
+      '/settings/backup',
+      '/settings/restore',
+      '/settings/export',
+    ]);
+  });
+});
+
 describe('Help & Support', () => {
   it('is reachable from the More tab', async () => {
     await renderScreen(<MoreView />);
