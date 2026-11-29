@@ -102,6 +102,7 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
       <AppScreen
         scrollRef={scrollRef}
         edges={['top', 'left', 'right', 'bottom']}
+        contentStyle={[styles.content, isCompact && styles.contentCompact]}
         header={<AppHeader title={title} back />}>
         <AppCard variant="muted" style={styles.heard}>
           <View style={styles.heardLabel}>
@@ -142,7 +143,7 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
           compact={isCompact}
         />
 
-        <View style={styles.actions}>
+        <View style={[styles.actions, isCompact && styles.actionsCompact]}>
           <AppButton
             label={t('review.confirm')}
             onPress={() => void submit()}
@@ -173,7 +174,10 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
 
 const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
+  content: { gap: t.spacing.md, paddingBottom: t.spacing.lg },
+  contentCompact: { gap: t.spacing.xs, paddingBottom: t.spacing.sm },
   heard: { gap: t.spacing.xs },
   heardLabel: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.xs },
   actions: { gap: t.spacing.sm },
+  actionsCompact: { gap: 6 },
 }));

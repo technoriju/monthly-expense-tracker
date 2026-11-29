@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Keyboard, type ScrollViewInstance } from 'react-native';
 
 import { useCategoriesByUsage } from '@/features/categories/hooks/useCategoriesByUsage';
+import { settingsService } from '@/features/settings/services/settingsService';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
 
@@ -64,6 +65,9 @@ export function useTransactionForm(
     form.setValue('type', next);
     form.setValue('categoryId', null);
     form.clearErrors('categoryId');
+    if (transactionId === undefined) {
+      void settingsService.setDefaultTransactionType(next);
+    }
   };
 
   const onValid = async (values: TransactionFormValues) => {

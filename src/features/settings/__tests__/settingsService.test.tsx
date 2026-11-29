@@ -129,3 +129,16 @@ describe('profile name', () => {
     expect(useSettingsStore.getState().profileName).toBe('a'.repeat(30));
   });
 });
+
+describe('defaultTransactionType', () => {
+  it('persists and hydrates defaultTransactionType', async () => {
+    expect(useSettingsStore.getState().defaultTransactionType).toBe('expense');
+    await settingsService.setDefaultTransactionType('income');
+    expect(settingsRepository.set).toHaveBeenCalledWith('defaultTransactionType', 'income');
+    expect(useSettingsStore.getState().defaultTransactionType).toBe('income');
+
+    useSettingsStore.getState().applySettings({ defaultTransactionType: 'expense' });
+    await settingsService.hydrate(['en']);
+    expect(useSettingsStore.getState().defaultTransactionType).toBe('income');
+  });
+});

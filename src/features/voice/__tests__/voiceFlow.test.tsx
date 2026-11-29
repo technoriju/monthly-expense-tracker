@@ -109,7 +109,9 @@ const confirmButton = () => screen.getByTestId('voice-confirm');
 beforeEach(async () => {
   mockDb = await createMigratedTestDatabase();
   await changeUiLanguage('en');
-  useSettingsStore.getState().applySettings({ uiLanguage: 'en', voiceLanguage: 'en' });
+  useSettingsStore
+    .getState()
+    .applySettings({ uiLanguage: 'en', voiceLanguage: 'en', defaultTransactionType: 'expense' });
   useVoiceDraftStore.getState().clearDraft();
   useUiStore.setState({ toast: null });
   jest.clearAllMocks();
@@ -408,6 +410,7 @@ describe('Voice entry screen', () => {
 
     await fireEvent.press(screen.getByRole('radio', { name: 'Income' }));
     expect(screen.getByText('Speak your income in English')).toBeTruthy();
+    expect(useSettingsStore.getState().defaultTransactionType).toBe('income');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Start recording' }));
     await engine.emit(

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { makeStyles, useTheme } from '@/theme';
+import { makeStyles } from '@/theme';
 
 import { useVoiceVolume } from '../hooks/useVoiceRecorder';
 
@@ -19,25 +19,26 @@ export interface WaveformProps {
   /** Engine volume level; ignored when `active` is false. */
   volume: number;
   active: boolean;
+  compact?: boolean;
 }
 
 /** Level shown while listening when the user asked the system to reduce motion. */
 const STATIC_LEVEL = 0.6;
 
 /** The waveform bound to the live recording volume. */
-export function LiveWaveform({ active }: { active: boolean }) {
+export function LiveWaveform({ active, compact }: { active: boolean; compact?: boolean }) {
   const volume = useVoiceVolume();
-  return <Waveform volume={volume} active={active} />;
+  return <Waveform volume={volume} active={active} compact={compact} />;
 }
 
 /**
  * Volume-driven bar waveform. Flat and muted while not listening; a still silhouette when
  * reduced motion is on. Decorative only.
  */
-export function Waveform({ volume, active }: WaveformProps) {
+export function Waveform({ volume, active, compact = false }: WaveformProps) {
   const styles = useStyles();
-  const { layout } = useTheme();
   const reduceMotion = useReducedMotion();
+  const baseHeight = compact ? 24 : 36;
   const level = !active
     ? 0
     : reduceMotion
@@ -46,7 +47,7 @@ export function Waveform({ volume, active }: WaveformProps) {
 
   return (
     <View
-      style={styles.root}
+      style={[styles.root, { height: baseHeight }]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
       {SHAPE.map((ratio, i) => {
@@ -57,7 +58,7 @@ export function Waveform({ volume, active }: WaveformProps) {
             style={[
               styles.bar,
               active ? styles.barActive : styles.barIdle,
-              { height: layout.waveformHeight * scaled },
+              { height: baseHeight * scaled },
             ]}
           />
         );
@@ -68,7 +69,6 @@ export function Waveform({ volume, active }: WaveformProps) {
 
 const useStyles = makeStyles((t) => ({
   root: {
-    height: t.layout.waveformHeight,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

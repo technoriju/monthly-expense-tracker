@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import { TriangleAlert } from 'lucide-react-native';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, View } from 'react-native';
+import { Linking, useWindowDimensions, View } from 'react-native';
 
 import {
   AppButton,
@@ -13,6 +12,7 @@ import {
   AppSegmentedControl,
   AppText,
 } from '@/components/ui';
+import { settingsService } from '@/features/settings/services/settingsService';
 import { useAnnounce } from '@/hooks/useAnnounce';
 import { getLanguage, VOICE_LANGUAGES, type VoiceLanguage } from '@/i18n/languages';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -44,13 +44,18 @@ function formatDuration(totalSeconds: number): string {
 /** Voice Entry screen (design-reference row 1, col 5). Never writes to the database. */
 export function VoiceEntryView() {
   const styles = useStyles();
+  const { height } = useWindowDimensions();
+  const isCompact = height < 850;
+  const isVerySmall = height < 680;
+  const micSize = isVerySmall ? 'small' : isCompact ? 'compact' : 'default';
+
   const { t } = useTranslation('voice');
   const currency = useSettingsStore((s) => s.currency);
   const setDraft = useVoiceDraftStore((s) => s.setDraft);
   const { voiceLanguage, setVoiceLanguage } = useVoiceLanguage();
   const { state, elapsedSeconds, start, stop, cancel, retry } = useVoiceRecorder(voiceLanguage);
   const voiceScript = getLanguage(voiceLanguage).script;
-  const [type, setType] = useState<TransactionType>('expense');
+  const type = useSettingsStore((s) => s.defaultTransactionType);
 
   const { status } = state;
   const listening = status === 'listening';
@@ -76,7 +81,7 @@ export function VoiceEntryView() {
 
   const changeType = (next: TransactionType) => {
     if (active) return; // type of a running session cannot change
-    setType(next);
+    void settingsService.setDefaultTransactionType(next);
   };
 
   const changeLanguage = (code: VoiceLanguage) => {
@@ -104,7 +109,13 @@ export function VoiceEntryView() {
   );
 
   return (
-    <AppScreen header={<AppHeader title={t('title')} />}>
+    <AppScreen
+      header={<AppHeader title={t('title')} />}
+      contentStyle={[
+        styles.screenContent,
+        isCompact && styles.screenContentCompact,
+        isVerySmall && styles.screenContentVerySmall,
+      ]}>
       <AppSegmentedControl
         accessibilityLabel={t('typeLabel')}
         value={type}
@@ -115,8 +126,9 @@ export function VoiceEntryView() {
         ]}
       />
 
-      <View style={styles.hero}>
+      <View style={[styles.hero, isCompact && styles.heroCompact]}>
         <MicButton
+          size={micSize}
           listening={listening}
           disabled={busy}
           onPress={onMicPress}
@@ -124,7 +136,7 @@ export function VoiceEntryView() {
         />
         <View style={styles.texts}>
           <AppText
-            variant="heading2"
+            variant={isVerySmall ? 'bodyMedium' : isCompact ? 'heading3' : 'heading2'}
             align="center"
             accessibilityRole="header"
             accessibilityLiveRegion="polite">
@@ -132,25 +144,30 @@ export function VoiceEntryView() {
           </AppText>
           {status === 'error' ? null : (
             <>
-              <AppText variant="body" color="textSecondary" align="center">
+              <AppText
+                variant={isCompact ? 'bodySmall' : 'body'}
+                color="textSecondary"
+                align="center">
                 {t(`instructions.${type}.${voiceLanguage}`, {
                   defaultValue: t(`instructions.${voiceLanguage}`),
                 })}
               </AppText>
-              <AppText
-                variant="bodySmall"
-                color="textSecondary"
-                align="center"
-                script={voiceScript}>
-                {t(`examples.${type}.${voiceLanguage}`, {
-                  defaultValue: t(`examples.${voiceLanguage}`),
-                })}
-              </AppText>
+              {isVerySmall && (status === 'done' || listening) ? null : (
+                <AppText
+                  variant="caption"
+                  color="textSecondary"
+                  align="center"
+                  script={voiceScript}>
+                  {t(`examples.${type}.${voiceLanguage}`, {
+                    defaultValue: t(`examples.${voiceLanguage}`),
+                  })}
+                </AppText>
+              )}
             </>
           )}
           {listening ? (
             <AppText
-              variant="bodyMedium"
+              variant="bodySmall"
               color="primaryText"
               align="center"
               constrainScale
@@ -171,54 +188,75 @@ export function VoiceEntryView() {
         })}
       />
 
-      <LiveWaveform active={listening} />
+      <LiveWaveform active={listening} compact={isCompact} />
 
-      {state.localeSupport === 'onDevice' || state.localeSupport === 'network' ? (
-        <AppText variant="bodySmall" color="textSecondary" align="center">
+      {status === 'idle' &&
+      (state.localeSupport === 'onDevice' || state.localeSupport === 'network') ? (
+        <AppText variant="caption" color="textSecondary" align="center">
           {t(`notice.${state.localeSupport}`)}
         </AppText>
       ) : null}
 
       {status === 'error' ? (
-        <AppCard variant="expense" style={styles.errorCard}>
+        <AppCard variant="expense" style={styles.errorCard} padding={isCompact ? 'sm' : 'md'}>
           <View style={styles.errorRow}>
             <AppIcon icon={TriangleAlert} size="md" color="expense" />
-            <AppText variant="body" style={styles.flex} accessibilityLiveRegion="polite">
+            <AppText variant="bodySmall" style={styles.flex} accessibilityLiveRegion="polite">
               {t(`errors.${errorKey(state)}.message`)}
             </AppText>
           </View>
         </AppCard>
       ) : (
-        <AppCard style={styles.transcript}>
+        <AppCard
+          style={[styles.transcript, isCompact && styles.transcriptCompact]}
+          padding={isCompact ? 'sm' : 'md'}>
           <AppText variant="caption" color="textSecondary">
             {t('transcript.label')}
           </AppText>
           {state.transcript ? (
             <AppText
-              variant="bodyMedium"
+              variant={isCompact ? 'bodySmall' : 'bodyMedium'}
               script={voiceScript}
+              numberOfLines={isVerySmall ? 2 : isCompact ? 3 : 5}
               // Announce the final text once, not every partial result while speaking.
               accessibilityLiveRegion={status === 'done' ? 'polite' : 'none'}>
               {state.transcript}
             </AppText>
           ) : (
-            <AppText variant="body" color="textSecondary">
+            <AppText variant="caption" color="textSecondary">
               {t('transcript.empty')}
             </AppText>
           )}
         </AppCard>
       )}
 
-      <View style={styles.actions}>
+      <View style={[styles.actions, isCompact && styles.actionsCompact]}>
         {status === 'done' ? (
           <>
-            <AppButton label={t('actions.review')} onPress={review} fullWidth />
-            <AppButton label={t('actions.retry')} variant="secondary" onPress={retry} fullWidth />
+            <AppButton
+              label={t('actions.review')}
+              onPress={review}
+              fullWidth
+              testID="voice-review-button"
+            />
+            <AppButton
+              label={t('actions.retry')}
+              variant="secondary"
+              onPress={retry}
+              size={isCompact ? 'sm' : 'md'}
+              fullWidth
+            />
           </>
         ) : null}
         {listening ? <AppButton label={t('actions.stop')} onPress={stop} fullWidth /> : null}
         {active ? (
-          <AppButton label={t('actions.cancel')} variant="secondary" onPress={cancel} fullWidth />
+          <AppButton
+            label={t('actions.cancel')}
+            variant="secondary"
+            onPress={cancel}
+            size={isCompact ? 'sm' : 'md'}
+            fullWidth
+          />
         ) : null}
         {status === 'error' ? (
           <>
@@ -228,13 +266,20 @@ export function VoiceEntryView() {
                 label={t('actions.openSettings')}
                 variant="secondary"
                 onPress={() => void Linking.openSettings()}
+                size={isCompact ? 'sm' : 'md'}
                 fullWidth
               />
             ) : null}
           </>
         ) : null}
         {active ? null : (
-          <AppButton label={t('actions.manual')} variant="ghost" onPress={openManual} fullWidth />
+          <AppButton
+            label={t('actions.manual')}
+            variant="ghost"
+            onPress={openManual}
+            size={isCompact ? 'sm' : 'md'}
+            fullWidth
+          />
         )}
       </View>
     </AppScreen>
@@ -242,11 +287,26 @@ export function VoiceEntryView() {
 }
 
 const useStyles = makeStyles((t) => ({
-  hero: { alignItems: 'center', gap: t.spacing.xl, paddingTop: t.spacing.md },
-  texts: { alignItems: 'center', gap: t.spacing.xs },
-  transcript: { gap: t.spacing.xs },
-  errorCard: { gap: t.spacing.sm },
-  errorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: t.spacing.sm },
+  screenContent: {
+    gap: t.spacing.sm,
+    paddingBottom: t.spacing.md,
+  },
+  screenContentCompact: {
+    gap: 6,
+    paddingBottom: t.spacing.xs,
+  },
+  screenContentVerySmall: {
+    gap: 4,
+    paddingBottom: 2,
+  },
+  hero: { alignItems: 'center', gap: t.spacing.xs, paddingTop: 0 },
+  heroCompact: { gap: 2 },
+  texts: { alignItems: 'center', gap: 2 },
+  transcript: { gap: 2 },
+  transcriptCompact: { gap: 1 },
+  errorCard: { gap: t.spacing.xs },
+  errorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: t.spacing.xs },
   flex: { flex: 1 },
-  actions: { gap: t.spacing.sm },
+  actions: { gap: t.spacing.xs, paddingTop: 2 },
+  actionsCompact: { gap: 4, paddingTop: 0 },
 }));

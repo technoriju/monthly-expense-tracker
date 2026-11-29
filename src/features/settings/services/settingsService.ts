@@ -11,6 +11,7 @@ import {
 } from '@/i18n/languages';
 import { useSettingsStore } from '@/store/settingsStore';
 import { isThemeMode, type ThemeMode } from '@/theme/theme';
+import type { TransactionType } from '@/types/money';
 import { DEFAULT_CURRENCY, isCurrencyCode } from '@/utils/money';
 
 import { PROFILE_NAME_MAX_LENGTH, SETTING_KEYS } from '../types';
@@ -40,6 +41,9 @@ export const settingsService = {
     const storedName = stored[SETTING_KEYS.profileName];
     const profileName =
       typeof storedName === 'string' ? storedName.slice(0, PROFILE_NAME_MAX_LENGTH) : '';
+    const storedType = stored[SETTING_KEYS.defaultTransactionType];
+    const defaultTransactionType: TransactionType =
+      storedType === 'income' || storedType === 'expense' ? storedType : 'expense';
 
     await changeUiLanguage(uiLanguage);
     useSettingsStore.getState().applySettings({
@@ -50,6 +54,7 @@ export const settingsService = {
       onboardingDone,
       appLockMethod,
       profileName,
+      defaultTransactionType,
     });
   },
 
@@ -101,5 +106,12 @@ export const settingsService = {
     const profileName = name.trim().slice(0, PROFILE_NAME_MAX_LENGTH);
     await settingsRepository.set(SETTING_KEYS.profileName, profileName);
     useSettingsStore.getState().applySettings({ profileName });
+  },
+
+  /** Persists the preferred default transaction type ('expense' | 'income') DB first. */
+  async setDefaultTransactionType(type: TransactionType): Promise<void> {
+    if (type !== 'expense' && type !== 'income') return;
+    await settingsRepository.set(SETTING_KEYS.defaultTransactionType, type);
+    useSettingsStore.getState().applySettings({ defaultTransactionType: type });
   },
 };

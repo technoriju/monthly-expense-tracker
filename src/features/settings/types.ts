@@ -7,6 +7,7 @@ export const SETTING_KEYS = {
   onboardingDone: 'onboardingDone',
   appLockMethod: 'appLockMethod',
   profileName: 'profileName',
+  defaultTransactionType: 'defaultTransactionType',
   // Device-only app-update state (not in backups; see features/app-update).
   updatePolicyCache: 'updatePolicyCache',
   updateDismissedVersion: 'updateDismissedVersion',

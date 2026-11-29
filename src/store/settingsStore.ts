@@ -8,7 +8,7 @@ import {
   type VoiceLanguage,
 } from '@/i18n/languages';
 import type { ThemeMode } from '@/theme/theme';
-import type { CurrencyCode } from '@/types/money';
+import type { CurrencyCode, TransactionType } from '@/types/money';
 import { DEFAULT_CURRENCY } from '@/utils/money';
 
 export interface SettingsState {
@@ -23,6 +23,8 @@ export interface SettingsState {
   appLockMethod: AppLockMethod;
   /** Name shown in the dashboard greeting; empty = none. Device-only; not part of backups. */
   profileName: string;
+  /** Remembered default transaction type ('expense' | 'income') for voice and new transactions. */
+  defaultTransactionType: TransactionType;
 }
 
 interface SettingsStore extends SettingsState {
@@ -39,5 +41,6 @@ export const useSettingsStore = create<SettingsStore>()((set) => ({
   onboardingDone: false,
   appLockMethod: 'off',
   profileName: '',
+  defaultTransactionType: 'expense',
   applySettings: (patch) => set(patch),
 }));

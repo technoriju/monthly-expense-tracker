@@ -12,7 +12,9 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AppIcon } from '@/components/ui';
-import { makeStyles, useTheme } from '@/theme';
+import { makeStyles, useTheme, type IconSizeToken } from '@/theme';
+
+export type MicButtonSize = 'default' | 'compact' | 'small';
 
 export interface MicButtonProps {
   listening: boolean;
@@ -20,26 +22,36 @@ export interface MicButtonProps {
   onPress: () => void;
   /** Already-translated label describing what a press does. */
   accessibilityLabel: string;
+  size?: MicButtonSize;
 }
 
 const PULSE_MS = 1400;
 const PULSE_SCALE = 1.25;
 
+const SIZES: Record<MicButtonSize, { ring: number; button: number; icon: IconSizeToken }> = {
+  default: { ring: 132, button: 84, icon: 'xl' },
+  compact: { ring: 104, button: 68, icon: 'lg' },
+  small: { ring: 88, button: 56, icon: 'md' },
+};
+
 /**
- * Large circular microphone (design-reference row 1, col 5) inside soft concentric rings.
- * While listening the outer ring pulses (skipped when the OS asks for reduced motion) and
- * the icon becomes a stop square.
+ * Responsive circular microphone inside soft concentric rings.
+ * Scales down on smaller screen heights to ensure all controls and the review button fit.
+ * While listening the outer ring pulses and the icon becomes a stop square.
  */
 export function MicButton({
   listening,
   disabled = false,
   onPress,
   accessibilityLabel,
+  size = 'default',
 }: MicButtonProps) {
   const styles = useStyles();
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const pulse = useSharedValue(0);
+
+  const dim = SIZES[size];
 
   useEffect(() => {
     if (listening && !reduceMotion) {
@@ -60,9 +72,15 @@ export function MicButton({
   }));
 
   return (
-    <View style={styles.root}>
-      <Animated.View style={[styles.ring, styles.pulse, pulseStyle]} pointerEvents="none" />
-      <View style={[styles.ring, listening && styles.ringActive]} pointerEvents="none" />
+    <View style={[styles.root, { width: dim.ring, height: dim.ring }]}>
+      <Animated.View
+        style={[styles.ring, styles.pulse, { width: dim.ring, height: dim.ring }, pulseStyle]}
+        pointerEvents="none"
+      />
+      <View
+        style={[styles.ring, { width: dim.ring, height: dim.ring }, listening && styles.ringActive]}
+        pointerEvents="none"
+      />
       <Pressable
         onPress={onPress}
         disabled={disabled}
@@ -71,10 +89,11 @@ export function MicButton({
         accessibilityState={{ disabled }}
         style={({ pressed }) => [
           styles.button,
+          { width: dim.button, height: dim.button },
           pressed && { backgroundColor: colors.primaryPressed },
           disabled && styles.disabled,
         ]}>
-        <AppIcon icon={listening ? Square : Mic} size="xxl" color="onPrimary" />
+        <AppIcon icon={listening ? Square : Mic} size={dim.icon} color="onPrimary" />
       </Pressable>
     </View>
   );
@@ -82,24 +101,18 @@ export function MicButton({
 
 const useStyles = makeStyles((t) => ({
   root: {
-    width: t.layout.micRingSize,
-    height: t.layout.micRingSize,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
   },
   ring: {
     position: 'absolute',
-    width: t.layout.micRingSize,
-    height: t.layout.micRingSize,
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.primarySoft,
   },
   ringActive: { borderWidth: t.layout.borderWidth, borderColor: t.colors.primary },
   pulse: { backgroundColor: t.colors.primarySoft },
   button: {
-    width: t.layout.micButtonSize,
-    height: t.layout.micButtonSize,
     borderRadius: t.radius.pill,
     backgroundColor: t.colors.primary,
     alignItems: 'center',
