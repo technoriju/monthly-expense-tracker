@@ -29,20 +29,15 @@ export function PaymentMethodField({ value, onChange, compact = false }: Payment
   return (
     <View style={[styles.root, compact && styles.rootCompact]}>
       <AppText variant={compact ? 'bodySmall' : 'bodyMedium'}>{label}</AppText>
-      {compact ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontalChips}
-          accessibilityRole="radiogroup"
-          accessibilityLabel={label}>
-          {chips}
-        </ScrollView>
-      ) : (
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={label}>
-          {chips}
-        </View>
-      )}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.horizontalChips}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={label}>
+        {chips}
+      </ScrollView>
     </View>
   );
 }
@@ -50,6 +45,5 @@ export function PaymentMethodField({ value, onChange, compact = false }: Payment
 const useStyles = makeStyles((t) => ({
   root: { gap: t.spacing.sm },
   rootCompact: { gap: t.spacing.xs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm },
   horizontalChips: { flexDirection: 'row', gap: t.spacing.sm, paddingRight: t.spacing.sm },
 }));
