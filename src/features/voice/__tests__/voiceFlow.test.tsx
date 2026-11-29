@@ -123,9 +123,9 @@ afterEach(() => {
 });
 
 describe('Voice review → save', () => {
-  it('shows the recognized speech and pre-fills the form', async () => {
+  it('pre-fills the form with recognized speech values', async () => {
     await renderReview(draftFor('I spent 50 rupees on tea'));
-    expect(screen.getAllByText('I spent 50 rupees on tea').length).toBeGreaterThan(0);
+    expect(screen.getByDisplayValue('I spent 50 rupees on tea')).toBeTruthy();
     expect(screen.getByLabelText('Amount')).toHaveDisplayValue('50');
     expect(checkedCategoryRadio()).toHaveAccessibleName('Food');
     expect(await rows()).toHaveLength(0); // nothing is saved before confirmation
@@ -275,7 +275,7 @@ describe('Voice review → save', () => {
     useSettingsStore.getState().applySettings({ uiLanguage: 'bn' });
     await renderReview(draftFor('আজ ৫০ টাকা চা খেয়েছি', 'bn'));
     expect(screen.getByText('খরচ যাচাই করুন')).toBeTruthy();
-    expect(screen.getByText('আজ ৫০ টাকা চা খেয়েছি')).toBeTruthy();
+    expect(screen.getByDisplayValue('আজ ৫০ টাকা চা খেয়েছি')).toBeTruthy();
     expect(checkedCategoryRadio()).toHaveAccessibleName('খাবার');
     expect(screen.getByRole('button', { name: 'নিশ্চিত করে সেভ করুন' })).toBeTruthy();
   });

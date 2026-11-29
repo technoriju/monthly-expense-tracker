@@ -7,19 +7,15 @@ import { KeyboardAvoidingView, Platform, useWindowDimensions, View } from 'react
 
 import {
   AppButton,
-  AppCard,
   AppEmptyState,
   AppHeader,
-  AppIcon,
   AppScreen,
   AppSegmentedControl,
-  AppText,
 } from '@/components/ui';
 import {
   TransactionFormFields,
   type TransactionFieldHints,
 } from '@/features/transactions/components/TransactionFormFields';
-import { getLanguage } from '@/i18n/languages';
 import { useVoiceDraftStore } from '@/store/voiceDraftStore';
 import { makeStyles } from '@/theme';
 
@@ -90,6 +86,7 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
   const saving = isSubmitting || form.formState.isSubmitting;
   const { height } = useWindowDimensions();
   const isCompact = height < 850;
+  const isVerySmall = height < 680;
   const title =
     type === 'income'
       ? t('review.titleIncome', { defaultValue: t('review.title') })
@@ -101,71 +98,73 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <AppScreen
         scrollRef={scrollRef}
+        bounces={isVerySmall}
         edges={['top', 'left', 'right', 'bottom']}
         contentStyle={[styles.content, isCompact && styles.contentCompact]}
         header={<AppHeader title={title} back />}>
-        <AppCard variant="muted" style={styles.heard}>
-          <View style={styles.heardLabel}>
-            <AppIcon icon={Mic} size="sm" color="primary" />
-            <AppText variant="caption" color="primaryText">
-              {t('review.heard')}
-            </AppText>
-          </View>
-          <AppText variant="bodyMedium" script={getLanguage(draft.language).script}>
-            {draft.recognizedText}
-          </AppText>
-        </AppCard>
+        <View style={[styles.mainSection, isCompact && styles.mainSectionCompact]}>
+          <Controller
+            control={form.control}
+            name="type"
+            render={({ field }) => (
+              <AppSegmentedControl
+                accessibilityLabel={t('typeLabel')}
+                value={field.value}
+                onChange={changeType}
+                options={[
+                  { value: 'expense', label: t('types.expense') },
+                  { value: 'income', label: t('types.income') },
+                ]}
+              />
+            )}
+          />
 
-        <Controller
-          control={form.control}
-          name="type"
-          render={({ field }) => (
-            <AppSegmentedControl
-              accessibilityLabel={t('typeLabel')}
-              value={field.value}
-              onChange={changeType}
-              options={[
-                { value: 'expense', label: t('types.expense') },
-                { value: 'income', label: t('types.income') },
-              ]}
-            />
-          )}
-        />
-
-        <TransactionFormFields
-          control={form.control}
-          categories={categories}
-          categoriesLoading={categoriesLoading}
-          categoriesError={categoriesError}
-          onRetryCategories={retryCategories}
-          onAddCategory={addCategory}
-          hints={hints}
-          compact={isCompact}
-        />
+          <TransactionFormFields
+            control={form.control}
+            categories={categories}
+            categoriesLoading={categoriesLoading}
+            categoriesError={categoriesError}
+            onRetryCategories={retryCategories}
+            onAddCategory={addCategory}
+            hints={hints}
+            compact={isCompact}
+          />
+        </View>
 
         <View style={[styles.actions, isCompact && styles.actionsCompact]}>
           <AppButton
             label={t('review.confirm')}
             onPress={() => void submit()}
             loading={saving}
+            size={isCompact ? 'sm' : 'md'}
             fullWidth
             testID="voice-confirm"
           />
-          <AppButton
-            label={t('review.recordAgain')}
-            variant="secondary"
-            icon={Mic}
-            onPress={recordAgain}
-            disabled={saving}
-            fullWidth
-          />
-          <AppButton
-            label={t('review.cancel')}
-            variant="ghost"
-            onPress={discard}
-            disabled={saving}
-            fullWidth
-          />
+          <View style={styles.secondaryActions}>
+            <View style={styles.actionCol}>
+              <AppButton
+                label={t('review.recordAgain')}
+                variant="secondary"
+                icon={Mic}
+                onPress={recordAgain}
+                disabled={saving}
+                size={isCompact ? 'sm' : 'md'}
+                style={styles.secondaryButton}
+                fullWidth
+              />
+            </View>
+            <View style={styles.actionCol}>
+              <AppButton
+                label={t('review.cancel')}
+                variant="ghost"
+                onPress={discard}
+                disabled={saving}
+                size={isCompact ? 'sm' : 'md'}
+                style={styles.secondaryButton}
+                fullWidth
+              />
+            </View>
+          </View>
         </View>
       </AppScreen>
     </KeyboardAvoidingView>
@@ -174,10 +173,39 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
 
 const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
-  content: { gap: t.spacing.md, paddingBottom: t.spacing.lg },
-  contentCompact: { gap: t.spacing.xs, paddingBottom: t.spacing.sm },
-  heard: { gap: t.spacing.xs },
-  heardLabel: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.xs },
-  actions: { gap: t.spacing.sm },
-  actionsCompact: { gap: 6 },
+  content: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+    gap: t.spacing.md,
+    paddingBottom: t.spacing.md,
+  },
+  contentCompact: {
+    gap: t.spacing.xs,
+    paddingBottom: t.spacing.xs,
+  },
+  mainSection: {
+    gap: t.spacing.md,
+  },
+  mainSectionCompact: {
+    gap: t.spacing.xs,
+  },
+  actions: {
+    gap: t.spacing.sm,
+    paddingTop: t.spacing.xs,
+  },
+  actionsCompact: {
+    gap: 6,
+    paddingTop: 2,
+  },
+  secondaryActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.spacing.sm,
+  },
+  actionCol: {
+    flex: 1,
+  },
+  secondaryButton: {
+    paddingHorizontal: t.spacing.sm,
+  },
 }));
