@@ -61,6 +61,7 @@ jest.mock('expo-router', () => {
 });
 
 interface TxRow {
+  type: string;
   amount_minor: number;
   source: string;
   voice_transcript: string | null;
@@ -70,7 +71,7 @@ interface TxRow {
 
 const rows = () =>
   mockDb.getAllAsync<TxRow>(
-    'SELECT amount_minor, source, voice_transcript, note, occurred_on FROM transactions',
+    'SELECT type, amount_minor, source, voice_transcript, note, occurred_on FROM transactions',
   );
 
 const TODAY = new Date();
@@ -86,12 +87,20 @@ function draftFor(text: string, language: VoiceExpenseDraft['language'] = 'en') 
   return parseVoiceExpense(text, { language, currency: 'INR', today: TODAY });
 }
 
+const checkedCategoryRadio = () => {
+  const typeLabels = new Set(['Expense', 'Income', 'খরচ', 'আয়', 'खर्च', 'आय']);
+  const checked = screen
+    .queryAllByRole('radio', { checked: true })
+    .filter((el) => !typeLabels.has(el.props.accessibilityLabel));
+  return checked.length > 0 ? checked[0] : null;
+};
+
 async function renderReview(draft: VoiceExpenseDraft) {
   useVoiceDraftStore.getState().setDraft(draft);
   await renderScreen(<VoiceReviewView />);
   // Category list loads asynchronously from the DB; wait for the parsed one to be selected.
   if (draft.categoryKey) {
-    await waitFor(() => expect(screen.getByRole('radio', { checked: true })).toBeTruthy());
+    await waitFor(() => expect(checkedCategoryRadio()).toBeTruthy());
   }
 }
 
@@ -116,7 +125,7 @@ describe('Voice review → save', () => {
     await renderReview(draftFor('I spent 50 rupees on tea'));
     expect(screen.getAllByText('I spent 50 rupees on tea').length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Amount')).toHaveDisplayValue('50');
-    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('Food');
+    expect(checkedCategoryRadio()).toHaveAccessibleName('Food');
     expect(await rows()).toHaveLength(0); // nothing is saved before confirmation
   });
 
@@ -199,7 +208,7 @@ describe('Voice review → save', () => {
     expect(
       await screen.findByText('This could fit more than one category — please choose.'),
     ).toBeTruthy();
-    expect(screen.queryByRole('radio', { checked: true })).toBeNull();
+    expect(checkedCategoryRadio()).toBeNull();
 
     const dismiss = jest.spyOn(Keyboard, 'dismiss');
     const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
@@ -214,7 +223,7 @@ describe('Voice review → save', () => {
     // Unused categories are not tiles: pick from the "Other" list.
     await fireEvent.press(screen.getByHintText('Opens the full category list'));
     await fireEvent.press(await screen.findByRole('radio', { name: 'Healthcare' }));
-    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('Healthcare');
+    expect(checkedCategoryRadio()).toHaveAccessibleName('Healthcare');
     await fireEvent.press(confirmButton());
     await waitFor(async () => expect(await rows()).toHaveLength(1));
     const healthcare = (await categoryRepository.listAll()).find((c) => c.key === 'healthcare');
@@ -230,7 +239,7 @@ describe('Voice review → save', () => {
     await fireEvent.changeText(await screen.findByLabelText('Category name'), '  Pets ');
     await fireEvent.press(screen.getAllByRole('button', { name: 'Add' }).at(-1)!);
     await waitFor(() =>
-      expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('Pets'),
+      expect(checkedCategoryRadio()).toHaveAccessibleName('Pets'),
     );
     await fireEvent.press(confirmButton());
     await waitFor(async () => expect(await rows()).toHaveLength(1));
@@ -265,8 +274,39 @@ describe('Voice review → save', () => {
     await renderReview(draftFor('আজ ৫০ টাকা চা খেয়েছি', 'bn'));
     expect(screen.getByText('খরচ যাচাই করুন')).toBeTruthy();
     expect(screen.getByText('আজ ৫০ টাকা চা খেয়েছি')).toBeTruthy();
-    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('খাবার');
+    expect(checkedCategoryRadio()).toHaveAccessibleName('খাবার');
     expect(screen.getByRole('button', { name: 'নিশ্চিত করে সেভ করুন' })).toBeTruthy();
+  });
+
+  it('pre-fills and saves an income draft on Confirm & Save', async () => {
+    const draft = draftFor('Salary 50000 rupees');
+    expect(draft.type).toBe('income');
+    await renderReview(draft);
+    expect(screen.getByLabelText('Amount')).toHaveDisplayValue('50000');
+    expect(checkedCategoryRadio()).toHaveAccessibleName('Salary');
+
+    await fireEvent.press(confirmButton());
+    await waitFor(async () => expect(await rows()).toHaveLength(1));
+    expect((await rows())[0]).toMatchObject({
+      type: 'income',
+      amount_minor: 5_000_000,
+      source: 'voice',
+      voice_transcript: 'Salary 50000 rupees',
+    });
+  });
+
+  it('allows switching type between Expense and Income in review', async () => {
+    await renderReview(draftFor('I spent 50 rupees on tea'));
+    expect(checkedCategoryRadio()).toHaveAccessibleName('Food');
+
+    // Switch to Income
+    await fireEvent.press(screen.getByRole('radio', { name: 'Income' }));
+    await waitFor(() => {
+      // Category should be cleared when switching type
+      expect(checkedCategoryRadio()).toBeNull();
+    });
+    // Income categories should now be available
+    expect(screen.getByRole('radio', { name: 'Salary' })).toBeTruthy();
   });
 });
 
@@ -359,5 +399,27 @@ describe('Voice entry screen', () => {
     await waitFor(() => expect(useSettingsStore.getState().voiceLanguage).toBe('hi'));
     expect(useSettingsStore.getState().uiLanguage).toBe('en');
     expect(screen.getByText('Speak your expense in Hindi')).toBeTruthy();
+  });
+
+  it('switches to income mode and generates an income draft', async () => {
+    const engine = new ScriptedEngine();
+    setSpeechEngine(engine);
+    await renderScreen(<VoiceEntryView />);
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Income' }));
+    expect(screen.getByText('Speak your income in English')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Start recording' }));
+    await engine.emit(
+      { type: 'start' },
+      { type: 'final', text: '5000 from client' },
+      { type: 'end' },
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Review expense' }));
+    expect(useVoiceDraftStore.getState().draft).toMatchObject({
+      type: 'income',
+      amountMinor: 500_000,
+    });
   });
 });

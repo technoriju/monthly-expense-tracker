@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { TriangleAlert } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
 
@@ -17,6 +18,7 @@ import { getLanguage, VOICE_LANGUAGES, type VoiceLanguage } from '@/i18n/languag
 import { useSettingsStore } from '@/store/settingsStore';
 import { useVoiceDraftStore } from '@/store/voiceDraftStore';
 import { makeStyles } from '@/theme';
+import type { TransactionType } from '@/types/money';
 
 import type { SpeechErrorCode, VoiceSessionState } from '../engine';
 import { useVoiceLanguage } from '../hooks/useVoiceLanguage';
@@ -48,6 +50,7 @@ export function VoiceEntryView() {
   const { voiceLanguage, setVoiceLanguage } = useVoiceLanguage();
   const { state, elapsedSeconds, start, stop, cancel, retry } = useVoiceRecorder(voiceLanguage);
   const voiceScript = getLanguage(voiceLanguage).script;
+  const [type, setType] = useState<TransactionType>('expense');
 
   const { status } = state;
   const listening = status === 'listening';
@@ -65,9 +68,15 @@ export function VoiceEntryView() {
         language: voiceLanguage,
         currency,
         today: new Date(),
+        preferredType: type,
       }),
     );
     router.push('/voice/review');
+  };
+
+  const changeType = (next: TransactionType) => {
+    if (active) return; // type of a running session cannot change
+    setType(next);
   };
 
   const changeLanguage = (code: VoiceLanguage) => {
@@ -96,6 +105,16 @@ export function VoiceEntryView() {
 
   return (
     <AppScreen header={<AppHeader title={t('title')} />}>
+      <AppSegmentedControl
+        accessibilityLabel={t('typeLabel')}
+        value={type}
+        onChange={changeType}
+        options={[
+          { value: 'expense', label: t('types.expense') },
+          { value: 'income', label: t('types.income') },
+        ]}
+      />
+
       <View style={styles.hero}>
         <MicButton
           listening={listening}
@@ -114,14 +133,18 @@ export function VoiceEntryView() {
           {status === 'error' ? null : (
             <>
               <AppText variant="body" color="textSecondary" align="center">
-                {t(`instructions.${voiceLanguage}`)}
+                {t(`instructions.${type}.${voiceLanguage}`, {
+                  defaultValue: t(`instructions.${voiceLanguage}`),
+                })}
               </AppText>
               <AppText
                 variant="bodySmall"
                 color="textSecondary"
                 align="center"
                 script={voiceScript}>
-                {t(`examples.${voiceLanguage}`)}
+                {t(`examples.${type}.${voiceLanguage}`, {
+                  defaultValue: t(`examples.${voiceLanguage}`),
+                })}
               </AppText>
             </>
           )}

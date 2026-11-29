@@ -41,7 +41,7 @@
   },
   "quickActions": {
     "addTransaction": "Add Transaction",
-    "voiceExpense": "Voice Expense"
+    "voiceExpense": "Voice Entry"
   },
   "recent": {
     "title": "Recent Transactions",

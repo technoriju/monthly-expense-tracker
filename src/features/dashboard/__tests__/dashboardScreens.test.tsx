@@ -97,7 +97,7 @@ describe('DashboardView summary cards navigation', () => {
 
     // QuickActions buttons are removed
     expect(screen.queryByText('Add Transaction')).toBeNull();
-    expect(screen.queryByText('Voice Expense')).toBeNull();
+    expect(screen.queryByText('Voice Entry')).toBeNull();
 
     // Day Summary section is removed from dashboard
     expect(screen.queryByText('Day Summary')).toBeNull();

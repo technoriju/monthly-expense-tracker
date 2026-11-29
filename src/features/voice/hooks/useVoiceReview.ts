@@ -25,7 +25,7 @@ export function useVoiceReview(draft: VoiceExpenseDraft) {
   const clearDraft = useVoiceDraftStore((s) => s.clearDraft);
 
   const defaults: TransactionFormValues = {
-    type: 'expense',
+    type: draft.type ?? 'expense',
     amount: draft.amountMinor === null ? '' : minorToInputString(draft.amountMinor, currency),
     categoryId: null, // resolved from the parsed key once categories load (below)
     occurredOn: draft.occurredOn,

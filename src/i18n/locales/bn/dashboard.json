@@ -41,7 +41,7 @@
   },
   "quickActions": {
     "addTransaction": "লেনদেন যোগ",
-    "voiceExpense": "ভয়েসে খরচ"
+    "voiceExpense": "ভয়েস এন্ট্রি"
   },
   "recent": {
     "title": "সাম্প্রতিক লেনদেন",

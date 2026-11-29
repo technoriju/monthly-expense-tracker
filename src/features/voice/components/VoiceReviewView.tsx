@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Mic, MicOff } from 'lucide-react-native';
 import { useState } from 'react';
-import { useWatch } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, useWindowDimensions, View } from 'react-native';
 
@@ -12,6 +12,7 @@ import {
   AppHeader,
   AppIcon,
   AppScreen,
+  AppSegmentedControl,
   AppText,
 } from '@/components/ui';
 import {
@@ -58,13 +59,17 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
     categoriesError,
     retryCategories,
     addCategory,
+    changeType,
     submit,
     scrollRef,
     isSubmitting,
     recordAgain,
     discard,
   } = useVoiceReview(draft);
-  const [amount, categoryId] = useWatch({ control: form.control, name: ['amount', 'categoryId'] });
+  const [amount, categoryId, type] = useWatch({
+    control: form.control,
+    name: ['amount', 'categoryId', 'type'],
+  });
 
   const uncertain = new Set(draft.uncertainFields);
   const hints: TransactionFieldHints = {
@@ -85,6 +90,10 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
   const saving = isSubmitting || form.formState.isSubmitting;
   const { height } = useWindowDimensions();
   const isCompact = height < 850;
+  const title =
+    type === 'income'
+      ? t('review.titleIncome', { defaultValue: t('review.title') })
+      : t('review.titleExpense', { defaultValue: t('review.title') });
 
   return (
     <KeyboardAvoidingView
@@ -93,7 +102,7 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
       <AppScreen
         scrollRef={scrollRef}
         edges={['top', 'left', 'right', 'bottom']}
-        header={<AppHeader title={t('review.title')} back />}>
+        header={<AppHeader title={title} back />}>
         <AppCard variant="muted" style={styles.heard}>
           <View style={styles.heardLabel}>
             <AppIcon icon={Mic} size="sm" color="primary" />
@@ -105,6 +114,22 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
             {draft.recognizedText}
           </AppText>
         </AppCard>
+
+        <Controller
+          control={form.control}
+          name="type"
+          render={({ field }) => (
+            <AppSegmentedControl
+              accessibilityLabel={t('typeLabel')}
+              value={field.value}
+              onChange={changeType}
+              options={[
+                { value: 'expense', label: t('types.expense') },
+                { value: 'income', label: t('types.income') },
+              ]}
+            />
+          )}
+        />
 
         <TransactionFormFields
           control={form.control}

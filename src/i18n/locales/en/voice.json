@@ -1,6 +1,11 @@
 {
   "title": "Voice Entry",
   "languageLabel": "Voice language",
+  "typeLabel": "Transaction type",
+  "types": {
+    "expense": "Expense",
+    "income": "Income"
+  },
   "status": {
     "idle": "Tap to speak",
     "preparing": "Getting ready…",
@@ -11,12 +16,32 @@
   "instructions": {
     "bn": "Speak your expense in Bengali",
     "en": "Speak your expense in English",
-    "hi": "Speak your expense in Hindi"
+    "hi": "Speak your expense in Hindi",
+    "expense": {
+      "bn": "Speak your expense in Bengali",
+      "en": "Speak your expense in English",
+      "hi": "Speak your expense in Hindi"
+    },
+    "income": {
+      "bn": "Speak your income in Bengali",
+      "en": "Speak your income in English",
+      "hi": "Speak your income in Hindi"
+    }
   },
   "examples": {
     "bn": "“আজ ৫০ টাকা চা খেয়েছি”",
     "en": "“Spent 50 rupees on tea”",
-    "hi": "“आज चाय पर 50 रुपये खर्च किए”"
+    "hi": "“आज चाय पर 50 रुपये खर्च किए”",
+    "expense": {
+      "bn": "“আজ ৫০ টাকা চা খেয়েছি”",
+      "en": "“Spent 50 rupees on tea”",
+      "hi": "“आज चाय पर 50 रुपये खर्च किए”"
+    },
+    "income": {
+      "bn": "“বেতন পেলাম ৫০,০০০ টাকা”",
+      "en": "“Salary 50,000 credited”",
+      "hi": "“सैलरी मिली 50,000 रुपये”"
+    }
   },
   "durationLabel": "Recording time {{time}}",
   "transcript": {
@@ -79,7 +104,9 @@
     }
   },
   "review": {
-    "title": "Review Expense",
+    "title": "Review Transaction",
+    "titleExpense": "Review Expense",
+    "titleIncome": "Review Income",
     "heard": "Recognized speech",
     "missing": {
       "amount": "We couldn't catch the amount. Please enter it.",
@@ -93,16 +120,18 @@
     "confirm": "Confirm & Save",
     "recordAgain": "Record again",
     "cancel": "Cancel",
-    "discardTitle": "Discard this expense?",
+    "discardTitle": "Discard this transaction?",
     "discardMessage": "Nothing has been saved yet.",
     "discard": "Discard",
     "keepEditing": "Keep editing",
     "empty": {
       "title": "Nothing to review",
-      "message": "Record an expense by voice first."
+      "message": "Record a transaction by voice first."
     }
   },
   "toast": {
-    "saved": "Expense saved"
+    "saved": "Expense saved",
+    "savedIncome": "Income saved",
+    "savedTransaction": "Transaction saved"
   }
 }

@@ -1,6 +1,6 @@
 import type { CategoryKey } from '@/features/categories/types';
 import type { VoiceLanguage } from '@/i18n/languages';
-import type { MinorAmount, PaymentMethod } from '@/types/money';
+import type { MinorAmount, PaymentMethod, TransactionType } from '@/types/money';
 import type { IsoDate } from '@/utils/dates';
 
 /** Fields the parser could not extract; the user must fill them on the Review screen. */
@@ -10,10 +10,11 @@ export type DraftMissingField = 'amount' | 'category';
 export type DraftUncertainField = 'amount' | 'category' | 'date';
 
 /**
- * An in-memory expense parsed from speech. Never persisted as-is: it only pre-fills the
- * Review screen, and only the user's explicit "Confirm & Save" creates a transaction.
+ * An in-memory transaction (expense or income) parsed from speech. Never persisted as-is: it only
+ * pre-fills the Review screen, and only the user's explicit "Confirm & Save" creates a transaction.
  */
 export interface VoiceExpenseDraft {
+  type: TransactionType;
   /** Integer minor units (paise), or null when no amount could be extracted confidently. */
   amountMinor: MinorAmount | null;
   /** System category key (resolved to an id on the Review screen), or null when unsure. */
@@ -28,3 +29,5 @@ export interface VoiceExpenseDraft {
   uncertainFields: DraftUncertainField[];
   status: 'complete' | 'incomplete';
 }
+
+export type VoiceTransactionDraft = VoiceExpenseDraft;

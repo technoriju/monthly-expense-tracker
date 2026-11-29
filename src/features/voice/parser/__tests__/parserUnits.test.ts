@@ -219,6 +219,7 @@ describe('parseVoiceExpense — draft', () => {
 
   it('builds a complete draft with the recognized text as the note', () => {
     expect(parse('  I spent 50 rupees on tea  ')).toEqual({
+      type: 'expense',
       amountMinor: 5000,
       categoryKey: 'food',
       occurredOn: '2025-05-22',
@@ -229,6 +230,43 @@ describe('parseVoiceExpense — draft', () => {
       missingFields: [],
       uncertainFields: [],
       status: 'complete',
+    });
+  });
+
+  it('detects income type from income category or keyword', () => {
+    expect(parse('salary 50000 rupees')).toMatchObject({
+      type: 'income',
+      amountMinor: 5_000_000,
+      categoryKey: 'salary',
+    });
+
+    expect(parse('received 2000 rupees')).toMatchObject({
+      type: 'income',
+      amountMinor: 200_000,
+    });
+
+    expect(
+      parseVoiceExpense('বেতন পেলাম ৫০,০০০ টাকা', {
+        language: 'bn',
+        currency: 'INR',
+        today: TODAY,
+      }),
+    ).toMatchObject({
+      type: 'income',
+      amountMinor: 5_000_000,
+      categoryKey: 'salary',
+    });
+
+    expect(
+      parseVoiceExpense('सैलरी मिली 50000 रुपये', {
+        language: 'hi',
+        currency: 'INR',
+        today: TODAY,
+      }),
+    ).toMatchObject({
+      type: 'income',
+      amountMinor: 5_000_000,
+      categoryKey: 'salary',
     });
   });
 
