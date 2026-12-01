@@ -83,8 +83,8 @@
     "appName": "App name",
     "version": "Version",
     "build": "Build",
-    "description": "Track your income and expenses — works offline.",
-    "longDescription": "A simple income and expense tracker. Add entries by hand or by voice in English, Bengali or Hindi, set monthly budgets and see reports. Your data stays on your device.",
+    "description": "Track your Cash In and Cash Out — works offline.",
+    "longDescription": "A simple Cash In and Cash Out tracker. Add entries by hand or by voice in English, Bengali or Hindi, set monthly budgets and see reports. Your data stays on your device.",
     "privacy": "Privacy",
     "licenses": "Open-source licenses",
     "adPrivacy": "Ad privacy options"
@@ -152,8 +152,8 @@
     "faqSection": "Common questions",
     "faq": {
       "add": {
-        "q": "How do I add income or an expense?",
-        "a": "Tap the + button in the tab bar. Choose Expense or Income, enter the amount, pick a category and date, then save."
+        "q": "How do I add Cash In or Cash Out?",
+        "a": "Tap the + button in the tab bar. Choose Cash Out or Cash In, enter the amount, pick a category and date, then save."
       },
       "voice": {
         "q": "How does voice entry work?",

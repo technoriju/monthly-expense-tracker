@@ -88,7 +88,7 @@ function draftFor(text: string, language: VoiceExpenseDraft['language'] = 'en') 
 }
 
 const checkedCategoryRadio = () => {
-  const typeLabels = new Set(['Expense', 'Income', 'খরচ', 'আয়', 'खर्च', 'आय']);
+  const typeLabels = new Set(['Cash Out', 'Cash In', 'খরচ', 'আয়', 'खर्च', 'आय']);
   const checked = screen
     .queryAllByRole('radio', { checked: true })
     .filter((el) => !typeLabels.has(el.props.accessibilityLabel));
@@ -147,7 +147,7 @@ describe('Voice review → save', () => {
       note: 'I spent 50 rupees on tea',
     });
     expect(useUiStore.getState().dataVersion).toBe(before + 1); // dashboard + history refetch
-    expect(useUiStore.getState().toast?.message).toBe('Expense saved');
+    expect(useUiStore.getState().toast?.message).toBe('Cash Out saved');
     expect(useVoiceDraftStore.getState().draft).toBeNull();
     expect(router.dismissTo).toHaveBeenCalledWith('/');
   });
@@ -301,8 +301,8 @@ describe('Voice review → save', () => {
     await renderReview(draftFor('I spent 50 rupees on tea'));
     expect(checkedCategoryRadio()).toHaveAccessibleName('Food');
 
-    // Switch to Income
-    await fireEvent.press(screen.getByRole('radio', { name: 'Income' }));
+    // Switch to Cash In
+    await fireEvent.press(screen.getByRole('radio', { name: 'Cash In' }));
     await waitFor(() => {
       // Category should be cleared when switching type
       expect(checkedCategoryRadio()).toBeNull();
@@ -400,7 +400,7 @@ describe('Voice entry screen', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'हिन्दी' }));
     await waitFor(() => expect(useSettingsStore.getState().voiceLanguage).toBe('hi'));
     expect(useSettingsStore.getState().uiLanguage).toBe('en');
-    expect(screen.getByText('Speak your expense in Hindi')).toBeTruthy();
+    expect(screen.getByText('Speak your Cash Out in Hindi')).toBeTruthy();
   });
 
   it('switches to income mode and generates an income draft', async () => {
@@ -408,8 +408,8 @@ describe('Voice entry screen', () => {
     setSpeechEngine(engine);
     await renderScreen(<VoiceEntryView />);
 
-    await fireEvent.press(screen.getByRole('radio', { name: 'Income' }));
-    expect(screen.getByText('Speak your income in English')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Cash In' }));
+    expect(screen.getByText('Speak your Cash In in English')).toBeTruthy();
     expect(useSettingsStore.getState().defaultTransactionType).toBe('income');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Start recording' }));

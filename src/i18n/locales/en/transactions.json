@@ -7,8 +7,8 @@
   },
   "type": {
     "label": "Transaction type",
-    "expense": "Expense",
-    "income": "Income"
+    "expense": "Cash Out",
+    "income": "Cash In"
   },
   "fields": {
     "category": "Category",
@@ -78,7 +78,7 @@
     "clearFilters": "Clear filters",
     "empty": {
       "title": "No transactions yet",
-      "message": "Tap + to add your first income or expense."
+      "message": "Tap + to add your first Cash In or Cash Out."
     },
     "noResults": {
       "title": "No matching transactions",

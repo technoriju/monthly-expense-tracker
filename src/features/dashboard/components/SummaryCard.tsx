@@ -48,7 +48,10 @@ export function SummaryCard({
       <AppText variant="heading3" numberOfLines={1} adjustsFontSizeToFit constrainScale>
         {amount}
       </AppText>
-      <AppText variant="bodySmall" color="textSecondary" numberOfLines={1}>
+      <AppText
+        variant="button"
+        color={isIncome ? 'incomeText' : 'expenseText'}
+        numberOfLines={1}>
         {label}
       </AppText>
     </AppCard>

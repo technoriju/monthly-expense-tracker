@@ -8,12 +8,12 @@
     "welcome": {
       "title": "Welcome to Khoroch",
       "chip": "Track • Manage • Save",
-      "body": "Keep track of your monthly income and expenses. Everything stays on this phone and works offline."
+      "body": "Keep track of your monthly Cash In and Cash Out. Everything stays on this phone and works offline."
     },
     "add": {
-      "title": "Add Income & Expenses",
+      "title": "Add Cash In & Cash Out",
       "chip": "Tap the + button",
-      "body": "Choose Expense or Income, pick a category, enter the amount and date, then save."
+      "body": "Choose Cash Out or Cash In, pick a category, enter the amount and date, then save."
     },
     "voice": {
       "title": "Speak Your Expenses",
@@ -23,7 +23,7 @@
     "categories": {
       "title": "Organise with Categories",
       "chip": "More → Categories",
-      "body": "Use the ready-made categories or create your own for income and expenses."
+      "body": "Use the ready-made categories or create your own for Cash In and Cash Out."
     },
     "budgets": {
       "title": "Set Monthly Budgets",

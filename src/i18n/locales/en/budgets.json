@@ -54,20 +54,20 @@
     "forMonth": "For {{month}}",
     "amount": "Budget amount",
     "amountPlaceholder": "0",
-    "category": "Expense category",
-    "noCategoriesLeft": "Every expense category already has a budget for this month.",
+    "category": "Cash Out category",
+    "noCategoriesLeft": "Every Cash Out category already has a budget for this month.",
     "save": "Save",
     "delete": "Delete budget"
   },
   "validation": {
     "amountRequired": "Enter a budget amount",
     "amountInvalid": "Enter an amount greater than 0 with up to 2 decimals",
-    "categoryRequired": "Choose an expense category"
+    "categoryRequired": "Choose a Cash Out category"
   },
   "errors": {
     "duplicate": "A budget already exists for this month.",
     "categoryNotFound": "This category no longer exists.",
-    "categoryNotExpense": "Budgets can only be set for expense categories.",
+    "categoryNotExpense": "Budgets can only be set for Cash Out categories.",
     "notFound": "This budget no longer exists.",
     "saveFailed": "Could not save the budget. Please try again.",
     "loadTitle": "Could not load budgets",

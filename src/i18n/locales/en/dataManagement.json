@@ -60,7 +60,7 @@
     "csv": "CSV",
     "pdf": "PDF",
     "csvHint": "Spreadsheet file (UTF-8) for Excel, Google Sheets and similar apps.",
-    "pdfHint": "Printable report with income, expense and net totals, then every transaction."
+    "pdfHint": "Printable report with Cash In, Cash Out and net totals, then every transaction."
   },
   "clear": {
     "title": "Clear all data?",

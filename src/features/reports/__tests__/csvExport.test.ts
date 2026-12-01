@@ -219,8 +219,8 @@ describe('exportService.exportTransactionsCsv', () => {
     expect(file.name).toBe('transactions_2025-05-01_2025-05-31.csv');
     const lines = file.content.replace(CSV_BOM, '').trim().split('\r\n');
     expect(lines).toHaveLength(3);
-    expect(lines[1]).toBe('2025-05-01,Income,Salary,75000.00,"₹75,000",,');
-    expect(lines[2]).toBe('2025-05-20,Expense,Food,100.00,₹100,,Lunch');
+    expect(lines[1]).toBe('2025-05-01,Cash In,Salary,75000.00,"₹75,000",,');
+    expect(lines[2]).toBe('2025-05-20,Cash Out,Food,100.00,₹100,,Lunch');
     expect(mockShare).toHaveBeenCalledWith(
       'file:///cache/transactions_2025-05-01_2025-05-31.csv',
       expect.objectContaining({ mimeType: 'text/csv' }),

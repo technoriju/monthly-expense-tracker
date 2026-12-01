@@ -3,8 +3,8 @@
   "languageLabel": "Voice language",
   "typeLabel": "Transaction type",
   "types": {
-    "expense": "Expense",
-    "income": "Income"
+    "expense": "Cash Out",
+    "income": "Cash In"
   },
   "status": {
     "idle": "Tap to speak",
@@ -14,18 +14,18 @@
     "done": "Here's what we heard"
   },
   "instructions": {
-    "bn": "Speak your expense in Bengali",
-    "en": "Speak your expense in English",
-    "hi": "Speak your expense in Hindi",
+    "bn": "Speak your Cash Out in Bengali",
+    "en": "Speak your Cash Out in English",
+    "hi": "Speak your Cash Out in Hindi",
     "expense": {
-      "bn": "Speak your expense in Bengali",
-      "en": "Speak your expense in English",
-      "hi": "Speak your expense in Hindi"
+      "bn": "Speak your Cash Out in Bengali",
+      "en": "Speak your Cash Out in English",
+      "hi": "Speak your Cash Out in Hindi"
     },
     "income": {
-      "bn": "Speak your income in Bengali",
-      "en": "Speak your income in English",
-      "hi": "Speak your income in Hindi"
+      "bn": "Speak your Cash In in Bengali",
+      "en": "Speak your Cash In in English",
+      "hi": "Speak your Cash In in Hindi"
     }
   },
   "examples": {
@@ -105,8 +105,8 @@
   },
   "review": {
     "title": "Review Transaction",
-    "titleExpense": "Review Expense",
-    "titleIncome": "Review Income",
+    "titleExpense": "Review Cash Out",
+    "titleIncome": "Review Cash In",
     "heard": "Recognized speech",
     "missing": {
       "amount": "We couldn't catch the amount. Please enter it.",
@@ -130,8 +130,8 @@
     }
   },
   "toast": {
-    "saved": "Expense saved",
-    "savedIncome": "Income saved",
+    "saved": "Cash Out saved",
+    "savedIncome": "Cash In saved",
     "savedTransaction": "Transaction saved"
   }
 }

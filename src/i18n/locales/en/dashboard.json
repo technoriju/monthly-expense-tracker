@@ -27,11 +27,11 @@
     "nextYear": "Next year"
   },
   "summary": {
-    "income": "Income",
-    "expense": "Expense",
+    "income": "Cash In",
+    "expense": "Cash Out",
     "remainingBalance": "Remaining Balance",
-    "addIncomeHint": "Opens add income screen",
-    "addExpenseHint": "Opens add expense screen"
+    "addIncomeHint": "Opens add Cash In screen",
+    "addExpenseHint": "Opens add Cash Out screen"
   },
   "chart": {
     "title": "Monthly Expenses",

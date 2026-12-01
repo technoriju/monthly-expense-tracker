@@ -79,11 +79,11 @@ describe('ReportsView', () => {
     await add('food', 100_000, '2025-04-10');
     await renderScreen(<ReportsView />);
 
-    expect(await screen.findByText('Income minus expenses in this period')).toBeTruthy();
+    expect(await screen.findByText('Cash In minus Cash Out in this period')).toBeTruthy();
     expect(screen.getAllByText('₹75,000').length).toBeGreaterThan(0);
     expect(screen.getAllByText('₹28,540').length).toBeGreaterThan(0);
     expect(
-      screen.getByLabelText('Net balance, +₹46,460. Income minus expenses in this period'),
+      screen.getByLabelText('Net balance, +₹46,460. Cash In minus Cash Out in this period'),
     ).toBeTruthy();
     expect(screen.getByText('62%')).toBeTruthy(); // savings rate 61.95%
     expect(screen.getAllByText('Food').length).toBeGreaterThan(0);
@@ -138,7 +138,7 @@ describe('CategoryBreakdownView', () => {
   it('shows the income empty state', async () => {
     await add('food', 75_000, '2025-05-03');
     await renderScreen(<CategoryBreakdownView initialType="income" />);
-    expect(await screen.findByText('No income in this period')).toBeTruthy();
+    expect(await screen.findByText('No Cash In in this period')).toBeTruthy();
   });
 });
 

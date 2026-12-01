@@ -103,8 +103,8 @@ describe('DashboardView summary cards navigation', () => {
     expect(screen.queryByText('Day Summary')).toBeNull();
 
     // Calendar day income & expense pills are rendered
-    expect(await screen.findByText('Expenses')).toBeTruthy();
-    expect(screen.getAllByText('Income').length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Cash Out')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Cash In').length).toBeGreaterThan(0);
 
     // Clicking May 2 shows that day's income & expense
     const [day2] = screen.getAllByLabelText(/2 May 2025/i);
