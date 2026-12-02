@@ -55,9 +55,11 @@ export function AppSheet({ visible, onClose, title, children, footer }: AppSheet
             <AppIconButton icon={X} onPress={onClose} accessibilityLabel={t('actions.close')} />
           </View>
           <ScrollView
+            style={styles.scroll}
             contentContainerStyle={styles.body}
             keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled>
             {children}
           </ScrollView>
           {footer ? (
@@ -77,11 +79,13 @@ const useStyles = makeStyles((t) => ({
   backdrop: { flex: 1, backgroundColor: t.colors.overlay, justifyContent: 'flex-end' },
   dismissArea: { flex: 1 },
   sheet: {
+    flexShrink: 1,
     backgroundColor: t.colors.surface,
     borderTopLeftRadius: t.radius.xxl,
     borderTopRightRadius: t.radius.xxl,
     paddingTop: t.spacing.sm,
   },
+  scroll: { flexShrink: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

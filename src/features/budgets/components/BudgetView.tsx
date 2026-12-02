@@ -1,7 +1,7 @@
 import { PiggyBank, Plus, TriangleAlert } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import {
   AppButton,
@@ -32,6 +32,11 @@ import { OverallBudgetCard } from './OverallBudgetCard';
 export function BudgetView({ initialMonth }: { initialMonth: Date }) {
   const styles = useStyles();
   const { t } = useTranslation('budgets');
+  const { width, height } = useWindowDimensions();
+  const isCompact = height < 680;
+  const isNarrow = width < 360;
+  const cardPadding = isNarrow ? 'sm' : 'md';
+
   const [month, setMonth] = useState(initialMonth);
   const [editor, setEditor] = useState<BudgetEditorTarget | null>(null);
   const { overview, status, reload } = useBudgetOverview(month);
@@ -49,49 +54,63 @@ export function BudgetView({ initialMonth }: { initialMonth: Date }) {
     setEditor({ mode: 'create', budgetType: 'category', categoryId });
   const addOverallBudget = () => setEditor({ mode: 'create', budgetType: 'overall' });
 
-  let body;
+  let leadContent;
+  let restContent = null;
   // Without categories the editor would offer no choices, so both loads must succeed.
   if (status === 'error' || categoriesError) {
     const retry = () => {
       if (status === 'error') reload();
       if (categoriesError) retryCategories();
     };
-    body = (
+    leadContent = (
       <AppEmptyState
         icon={TriangleAlert}
         tone="error"
         title={t('errors.loadTitle')}
         action={{ label: t('errors.retry'), onPress: retry }}
+        compact
       />
     );
   } else if (overview === null) {
-    body = <AppLoading />;
+    leadContent = <AppLoading />;
   } else {
     const { overallBudget } = overview;
     const hasBudgets = overallBudget !== null || overview.categories.length > 0;
-    body = (
+    const overallCard = (
+      <OverallBudgetCard
+        overview={overview}
+        onCreate={addOverallBudget}
+        onEdit={() =>
+          overallBudget && setEditor({ mode: 'edit', budget: overallBudget, category: null })
+        }
+        onDelete={() => overallBudget && confirmDelete(overallBudget, null, month)}
+      />
+    );
+
+    leadContent = hasBudgets ? (
+      overallCard
+    ) : (
+      <AppEmptyState
+        icon={PiggyBank}
+        title={t('empty.title')}
+        message={t('empty.message')}
+        compact
+      />
+    );
+
+    restContent = (
       <>
-        {hasBudgets ? null : (
-          <AppEmptyState icon={PiggyBank} title={t('empty.title')} message={t('empty.message')} />
-        )}
-        <OverallBudgetCard
-          overview={overview}
-          onCreate={addOverallBudget}
-          onEdit={() =>
-            overallBudget && setEditor({ mode: 'edit', budget: overallBudget, category: null })
-          }
-          onDelete={() => overallBudget && confirmDelete(overallBudget, null, month)}
-        />
+        {hasBudgets ? null : overallCard}
         <BudgetAlertsCard alerts={overview.alerts} />
 
-        <View style={styles.section}>
+        <View style={[styles.section, isCompact && styles.sectionCompact]}>
           <SectionHeader title={t('categories.title')} />
           {overview.categories.length === 0 ? (
             <AppText variant="bodySmall" color="textSecondary">
               {t('categories.empty')}
             </AppText>
           ) : (
-            <AppCard padding="md">
+            <AppCard padding={cardPadding}>
               {overview.categories.map((item) => (
                 <CategoryBudgetRow
                   key={item.budget.id}
@@ -107,6 +126,7 @@ export function BudgetView({ initialMonth }: { initialMonth: Date }) {
             label={t('categories.add')}
             icon={Plus}
             variant="secondary"
+            size={isCompact ? 'sm' : 'md'}
             onPress={() => addCategoryBudget()}
             disabled={availableCategories.length === 0}
             fullWidth
@@ -114,9 +134,9 @@ export function BudgetView({ initialMonth }: { initialMonth: Date }) {
         </View>
 
         {overview.unbudgeted.length > 0 ? (
-          <View style={styles.section}>
+          <View style={[styles.section, isCompact && styles.sectionCompact]}>
             <SectionHeader title={t('unbudgeted.title')} />
-            <AppCard padding="md">
+            <AppCard padding={cardPadding}>
               {overview.unbudgeted.map((item) => (
                 <UnbudgetedRow
                   key={item.category.id}
@@ -132,9 +152,21 @@ export function BudgetView({ initialMonth }: { initialMonth: Date }) {
   }
 
   return (
-    <AppScreen header={<AppHeader title={t('title')} back />}>
-      <MonthSelector month={month} onChange={setMonth} today={today} />
-      {body}
+    <>
+      <AppScreen
+        header={<AppHeader title={t('title')} back />}
+        edges={['top', 'left', 'right', 'bottom']}
+        contentStyle={[
+          styles.screenContent,
+          isCompact && styles.screenContentCompact,
+          isNarrow && styles.screenContentNarrow,
+        ]}>
+        <View style={styles.topGroup}>
+          <MonthSelector month={month} onChange={setMonth} today={today} />
+          {leadContent}
+        </View>
+        {restContent}
+      </AppScreen>
       <BudgetEditorSheet
         target={editor}
         month={month}
@@ -144,10 +176,23 @@ export function BudgetView({ initialMonth }: { initialMonth: Date }) {
           confirmDelete(target.budget, target.category, month, () => setEditor(null))
         }
       />
-    </AppScreen>
+    </>
   );
 }
 
 const useStyles = makeStyles((t) => ({
+  screenContent: {
+    gap: t.spacing.lg,
+    paddingBottom: t.spacing.xxl,
+  },
+  screenContentCompact: {
+    gap: t.spacing.md,
+    paddingBottom: t.spacing.xl,
+  },
+  screenContentNarrow: {
+    paddingHorizontal: t.spacing.lg,
+  },
+  topGroup: { gap: t.spacing.sm },
   section: { gap: t.spacing.md },
+  sectionCompact: { gap: t.spacing.sm },
 }));

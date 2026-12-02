@@ -48,6 +48,7 @@ export function AppScreen({
           contentContainerStyle={[styles.content, contentStyle]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
           bounces={bounces}>
           {children}
         </ScrollView>

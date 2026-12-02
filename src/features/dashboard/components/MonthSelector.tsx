@@ -32,7 +32,7 @@ export function MonthSelector({ month, onChange, today }: MonthSelectorProps) {
         accessibilityLabel={t('month.selectorLabel', { month: label })}
         hitSlop={{ top: spacing.sm, bottom: spacing.sm }}
         style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
-        <AppText variant="bodyMedium" numberOfLines={1}>
+        <AppText variant="bodyMedium" numberOfLines={1} style={styles.pillLabel}>
           {label}
         </AppText>
         <AppIcon icon={ChevronDown} size="sm" color="textSecondary" />
@@ -67,6 +67,7 @@ const useStyles = makeStyles((t) => ({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
     gap: t.spacing.xs,
     paddingHorizontal: t.spacing.md,
     paddingVertical: t.spacing.sm,
@@ -75,6 +76,7 @@ const useStyles = makeStyles((t) => ({
     borderWidth: t.layout.borderWidth,
     borderColor: t.colors.border,
   },
+  pillLabel: { flexShrink: 1 },
   calendar: {
     padding: t.spacing.sm,
     borderRadius: t.radius.md,

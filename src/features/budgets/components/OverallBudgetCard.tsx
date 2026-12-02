@@ -23,7 +23,7 @@ function Figure({ label, value, color }: { label: string; value: string; color?:
       <AppText variant="caption" color="textSecondary" numberOfLines={1}>
         {label}
       </AppText>
-      <AppText variant="bodyMedium" color={color} numberOfLines={1} constrainScale>
+      <AppText variant="bodyMedium" color={color} numberOfLines={1} constrainScale adjustsFontSizeToFit minimumFontScale={0.8}>
         {value}
       </AppText>
     </View>
@@ -85,12 +85,17 @@ export function OverallBudgetCard({
           onPress={onDelete}
         />
       </View>
-      <AppText variant="amountLarge" constrainScale numberOfLines={1}>
+      <AppText
+        variant="amountLarge"
+        constrainScale
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}>
         {format.money(overall.budgetMinor)}
       </AppText>
       <BudgetProgressBar percent={overall.percent} status={overall.status} />
-      <View style={styles.titleRow}>
-        <AppText variant="bodySmall" color={tone.foreground} style={styles.flex}>
+      <View style={styles.statusRow}>
+        <AppText variant="bodySmall" color={tone.foreground} style={styles.usedLabel}>
           {t('labels.used', { percent: overall.percent ?? 0 })}
         </AppText>
         <BudgetStatusBadge status={overall.status} />
@@ -110,7 +115,15 @@ export function OverallBudgetCard({
 const useStyles = makeStyles((t) => ({
   card: { gap: t.spacing.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
-  flex: { flex: 1 },
+  statusRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: t.spacing.sm,
+  },
+  flex: { flex: 1, minWidth: 0 },
+  usedLabel: { flexShrink: 1 },
   figures: { flexDirection: 'row', gap: t.spacing.md },
-  figure: { flex: 1, gap: t.spacing.xs },
+  figure: { flex: 1, minWidth: 0, gap: t.spacing.xs },
 }));

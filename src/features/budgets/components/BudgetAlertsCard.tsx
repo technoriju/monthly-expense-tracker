@@ -51,5 +51,5 @@ export function BudgetAlertsCard({ alerts }: { alerts: readonly BudgetAlert[] })
 const useStyles = makeStyles((t) => ({
   card: { gap: t.spacing.sm },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: t.spacing.sm },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
 }));

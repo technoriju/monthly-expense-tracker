@@ -1,6 +1,6 @@
 import { Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { AppButton, AppInput, AppSheet, AppText } from '@/components/ui';
 import { CategoryIcon } from '@/features/categories/components/CategoryIcon';
@@ -59,6 +59,8 @@ function EditorSheet({
   onDelete,
 }: BudgetEditorSheetProps & { target: BudgetEditorTarget }) {
   const styles = useStyles();
+  const { height } = useWindowDimensions();
+  const isCompact = height < 680;
   const { t } = useTranslation('budgets');
   const nameOf = useCategoryName();
   const format = useFormatters();
@@ -92,6 +94,7 @@ function EditorSheet({
         label={t('editor.save')}
         onPress={() => void submit()}
         loading={form.formState.isSubmitting}
+        size={isCompact ? 'sm' : 'md'}
         fullWidth
       />
       {target.mode === 'edit' ? (
@@ -99,6 +102,7 @@ function EditorSheet({
           label={t('editor.delete')}
           variant="danger"
           onPress={() => onDelete(target)}
+          size={isCompact ? 'sm' : 'md'}
           fullWidth
         />
       ) : null}
@@ -135,6 +139,8 @@ function EditorSheet({
                     selectedId={field.value}
                     onSelect={field.onChange}
                     accessibilityLabel={t('editor.category')}
+                    compact={isCompact}
+                    size={isCompact ? 'sm' : 'md'}
                   />
                 )}
                 {fieldState.error ? (
@@ -165,6 +171,7 @@ function EditorSheet({
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
+            compact={isCompact}
             error={errorText(fieldState.error?.message)}
           />
         )}

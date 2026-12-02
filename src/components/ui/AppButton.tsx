@@ -72,7 +72,7 @@ export function AppButton({
       ) : (
         <View style={styles.content}>
           {icon ? <AppIcon icon={icon} size="md" color={foreground} /> : null}
-          <AppText variant="button" color={foreground} numberOfLines={1}>
+          <AppText variant="button" color={foreground} numberOfLines={1} style={styles.label}>
             {label}
           </AppText>
         </View>
@@ -92,7 +92,9 @@ const useStyles = makeStyles((t) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.spacing.sm,
+    maxWidth: '100%',
   },
+  label: { flexShrink: 1 },
   md: { minHeight: t.layout.buttonHeight.md },
   sm: { minHeight: t.layout.buttonHeight.sm, paddingHorizontal: t.spacing.lg },
   primary: { backgroundColor: t.colors.primary },

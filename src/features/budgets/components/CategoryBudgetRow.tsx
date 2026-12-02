@@ -51,18 +51,27 @@ export function CategoryBudgetRow({
           </AppText>
           <BudgetStatusBadge status={progress.status} />
         </View>
-        <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+        <AppText
+          variant="caption"
+          color="textSecondary"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}>
           {spentOf}
         </AppText>
         <BudgetProgressBar percent={progress.percent} status={progress.status} />
         <View style={[styles.line, styles.spread]}>
-          <AppText variant="caption" color={STATUS_TONES[progress.status].foreground}>
+          <AppText
+            variant="caption"
+            color={STATUS_TONES[progress.status].foreground}
+            style={styles.shrink}>
             {used}
           </AppText>
           <AppText
             variant="caption"
             color={remaining < 0 ? 'expenseText' : 'textSecondary'}
-            numberOfLines={1}>
+            numberOfLines={1}
+            style={styles.remaining}>
             {remainingText}
           </AppText>
         </View>
@@ -117,9 +126,11 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: t.spacing.sm,
     minHeight: t.layout.minTouchTarget,
   },
-  body: { flex: 1, gap: t.spacing.xs },
+  body: { flex: 1, minWidth: 0, gap: t.spacing.xs },
   line: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
-  flex: { flex: 1 },
-  spread: { justifyContent: 'space-between' },
+  flex: { flex: 1, minWidth: 0 },
+  shrink: { flexShrink: 1 },
+  remaining: { flexShrink: 1, textAlign: 'right' },
+  spread: { flexWrap: 'wrap', justifyContent: 'space-between' },
   pressed: { opacity: t.layout.pressedOpacity },
 }));

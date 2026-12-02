@@ -13,6 +13,8 @@ export interface AppEmptyStateProps {
   message?: string;
   action?: { label: string; onPress: () => void };
   tone?: 'default' | 'error';
+  /** Tighter vertical padding for inline empty states paired with other cards. */
+  compact?: boolean;
 }
 
 export function AppEmptyState({
@@ -21,19 +23,22 @@ export function AppEmptyState({
   message,
   action,
   tone = 'default',
+  compact = false,
 }: AppEmptyStateProps) {
   const styles = useStyles();
   const isError = tone === 'error';
   return (
-    <View style={styles.root} accessibilityRole={isError ? 'alert' : undefined}>
-      <View style={[styles.iconWrap, isError && styles.iconWrapError]}>
-        <AppIcon icon={icon} size="xl" color={isError ? 'expense' : 'primary'} />
+    <View
+      style={[styles.root, compact && styles.rootCompact]}
+      accessibilityRole={isError ? 'alert' : undefined}>
+      <View style={[styles.iconWrap, compact && styles.iconWrapCompact, isError && styles.iconWrapError]}>
+        <AppIcon icon={icon} size={compact ? 'lg' : 'xl'} color={isError ? 'expense' : 'primary'} />
       </View>
       <AppText variant="heading3" align="center" accessibilityRole="header">
         {title}
       </AppText>
       {message ? (
-        <AppText variant="body" color="textSecondary" align="center">
+        <AppText variant={compact ? 'bodySmall' : 'body'} color="textSecondary" align="center">
           {message}
         </AppText>
       ) : null}
@@ -52,6 +57,11 @@ const useStyles = makeStyles((t) => ({
     paddingHorizontal: t.spacing.xxl,
     paddingVertical: t.spacing.xxxl,
   },
+  rootCompact: {
+    gap: t.spacing.sm,
+    paddingHorizontal: t.spacing.md,
+    paddingVertical: t.spacing.md,
+  },
   iconWrap: {
     width: t.layout.avatarSize + t.spacing.xl,
     height: t.layout.avatarSize + t.spacing.xl,
@@ -60,6 +70,11 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: t.spacing.xs,
+  },
+  iconWrapCompact: {
+    width: t.layout.avatarSize + t.spacing.sm,
+    height: t.layout.avatarSize + t.spacing.sm,
+    marginBottom: 0,
   },
   iconWrapError: { backgroundColor: t.colors.expenseSoft },
 }));

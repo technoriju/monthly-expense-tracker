@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import type { ReactElement } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Dimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { categoryRepository } from '@/database';
@@ -191,6 +191,26 @@ describe('BudgetView', () => {
     expect(screen.getByText('বাজেট')).toBeTruthy();
     expect(screen.getByText('সীমার কাছাকাছি')).toBeTruthy();
     expect(screen.getByText('মাসিক বাজেটের 95% ব্যবহৃত। আপনি সীমার খুব কাছে।')).toBeTruthy();
+  });
+
+  it('renders cleanly on compact narrow screens and opens the budget editor sheet', async () => {
+    const dims = Dimensions.get('window');
+    jest
+      .spyOn(Dimensions, 'get')
+      .mockReturnValue({ ...dims, width: 320, height: 640 });
+    await budgetService.create({
+      budgetType: 'category',
+      categoryId: await idOf('food'),
+      month: MAY,
+      amountMinor: 50_000,
+    });
+    await add('food', 60_000, '2025-05-03');
+    await renderScreen(<BudgetView initialMonth={MAY} />);
+
+    expect(await screen.findByText('Food')).toBeTruthy();
+    expect(screen.getByText('₹100 over budget')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add category budget' }));
+    expect(screen.getByLabelText('Budget amount')).toBeTruthy();
   });
 });
 
