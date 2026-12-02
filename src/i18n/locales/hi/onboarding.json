@@ -3,6 +3,7 @@
   "skip": "छोड़ें",
   "getStarted": "शुरू करें",
   "language": "भाषा",
+  "currency": "मुद्रा",
   "progress": "चरण {{current}} / {{total}}",
   "slides": {
     "welcome": {

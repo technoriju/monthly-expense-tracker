@@ -159,7 +159,7 @@ describe('currency', () => {
     await expect(settingsService.setCurrency('XYZ')).rejects.toThrow();
   });
 
-  it('hydrates initial currency from device region when nothing is saved', async () => {
+  it('hydrates initial currency from device timezone and region when nothing is saved', async () => {
     await settingsRepository.set('currency', null);
     useSettingsStore.getState().applySettings({ currency: 'INR' });
     await settingsService.hydrate(['en'], [{ regionCode: 'DE' }]);
@@ -167,6 +167,13 @@ describe('currency', () => {
 
     await settingsService.hydrate(['en'], [{ regionCode: 'US' }]);
     expect(useSettingsStore.getState().currency).toBe('USD');
+
+    await settingsService.hydrate(
+      ['en'],
+      [{ currencyCode: 'USD', regionCode: 'US' }],
+      'Asia/Kolkata',
+    );
+    expect(useSettingsStore.getState().currency).toBe('INR');
   });
 });
 

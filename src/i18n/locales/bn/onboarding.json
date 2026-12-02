@@ -3,6 +3,7 @@
   "skip": "এড়িয়ে যান",
   "getStarted": "শুরু করুন",
   "language": "ভাষা",
+  "currency": "মুদ্রা",
   "progress": "ধাপ {{current}} / {{total}}",
   "slides": {
     "welcome": {

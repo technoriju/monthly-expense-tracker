@@ -73,12 +73,126 @@ const REGION_TO_CURRENCY: Record<string, CurrencyCode> = {
   XK: 'EUR',
 };
 
-/** Resolves the default currency: saved user preference first, then device locale/region, fallback to INR. */
+const TIMEZONE_GROUPS: readonly (readonly [CurrencyCode, readonly string[]])[] = [
+  ['INR', ['Asia/Kolkata', 'Asia/Calcutta']],
+  ['BDT', ['Asia/Dhaka', 'Asia/Dacca']],
+  ['JPY', ['Asia/Tokyo']],
+  ['GBP', ['Europe/London', 'Europe/Belfast']],
+  [
+    'USD',
+    [
+      'America/New_York',
+      'America/Detroit',
+      'America/Kentucky/Louisville',
+      'America/Kentucky/Monticello',
+      'America/Indiana/Indianapolis',
+      'America/Indiana/Vincennes',
+      'America/Indiana/Winamac',
+      'America/Indiana/Marengo',
+      'America/Indiana/Petersburg',
+      'America/Indiana/Vevay',
+      'America/Indiana/Tell_City',
+      'America/Indiana/Knox',
+      'America/Chicago',
+      'America/Menominee',
+      'America/North_Dakota/Center',
+      'America/North_Dakota/New_Salem',
+      'America/North_Dakota/Beulah',
+      'America/Denver',
+      'America/Boise',
+      'America/Phoenix',
+      'America/Los_Angeles',
+      'America/Anchorage',
+      'America/Juneau',
+      'America/Sitka',
+      'America/Metlakatla',
+      'America/Yakutat',
+      'America/Nome',
+      'America/Adak',
+      'Pacific/Honolulu',
+      'America/Puerto_Rico',
+      'America/St_Thomas',
+      'America/Virgin',
+      'Pacific/Guam',
+      'Pacific/Saipan',
+      'Pacific/Pago_Pago',
+      'Pacific/Wake',
+      'Pacific/Midway',
+      'US/Eastern',
+      'US/Central',
+      'US/Mountain',
+      'US/Pacific',
+      'US/Alaska',
+      'US/Hawaii',
+      'US/Arizona',
+      'US/Aleutian',
+      'US/Indiana-Starke',
+      'US/Michigan',
+      'US/East-Indiana',
+      'US/Samoa',
+    ],
+  ],
+  [
+    'EUR',
+    [
+      'Europe/Berlin',
+      'Europe/Busingen',
+      'Europe/Paris',
+      'Europe/Rome',
+      'Europe/Vatican',
+      'Europe/San_Marino',
+      'Europe/Madrid',
+      'Atlantic/Canary',
+      'Africa/Ceuta',
+      'Europe/Amsterdam',
+      'Europe/Brussels',
+      'Europe/Vienna',
+      'Europe/Lisbon',
+      'Atlantic/Madeira',
+      'Atlantic/Azores',
+      'Europe/Helsinki',
+      'Europe/Mariehamn',
+      'Europe/Dublin',
+      'Europe/Athens',
+      'Europe/Bratislava',
+      'Europe/Tallinn',
+      'Europe/Riga',
+      'Europe/Vilnius',
+      'Europe/Ljubljana',
+      'Asia/Nicosia',
+      'Asia/Famagusta',
+      'Europe/Nicosia',
+      'Europe/Malta',
+      'Europe/Luxembourg',
+      'Europe/Zagreb',
+      'Europe/Andorra',
+      'Europe/Monaco',
+      'Europe/Podgorica',
+    ],
+  ],
+];
+
+const TIMEZONE_TO_CURRENCY: Record<string, CurrencyCode> = Object.fromEntries(
+  TIMEZONE_GROUPS.flatMap(([currency, zones]) =>
+    zones.map((zone) => [zone.toLowerCase(), currency] as const),
+  ),
+);
+
+/**
+ * Resolves the default currency: saved user preference first, then device timezone
+ * (reliable even when OS language is en-US outside the US), then locale/region, fallback to INR.
+ */
 export function resolveInitialCurrency(
   saved: unknown,
   deviceLocales: readonly DeviceLocaleHint[] = [],
+  deviceTimeZone?: string | null,
 ): CurrencyCode {
   if (isCurrencyCode(saved)) return saved;
+
+  const tzKey = deviceTimeZone?.trim().toLowerCase();
+  if (tzKey && Object.hasOwn(TIMEZONE_TO_CURRENCY, tzKey)) {
+    return TIMEZONE_TO_CURRENCY[tzKey]!;
+  }
 
   for (const locale of deviceLocales) {
     const currency = locale.currencyCode?.toUpperCase();

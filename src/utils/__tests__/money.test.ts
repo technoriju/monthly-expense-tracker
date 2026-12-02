@@ -68,14 +68,30 @@ describe('paise → display (formatMoney)', () => {
 });
 
 describe('resolveInitialCurrency', () => {
-  it('returns saved currency over device hints', () => {
-    expect(resolveInitialCurrency('EUR', [{ currencyCode: 'USD', regionCode: 'US' }])).toBe('EUR');
+  it('returns saved currency over device hints and timezone', () => {
+    expect(
+      resolveInitialCurrency('EUR', [{ currencyCode: 'USD', regionCode: 'US' }], 'Asia/Kolkata'),
+    ).toBe('EUR');
   });
 
-  it('detects currency from system currencyCode', () => {
-    expect(resolveInitialCurrency(null, [{ currencyCode: 'USD' }])).toBe('USD');
-    expect(resolveInitialCurrency(null, [{ currencyCode: 'EUR' }])).toBe('EUR');
-    expect(resolveInitialCurrency(null, [{ currencyCode: 'GBP' }])).toBe('GBP');
+  it('prefers device timezone over en-US locale hints (e.g. English US phone in India)', () => {
+    expect(
+      resolveInitialCurrency(null, [{ currencyCode: 'USD', regionCode: 'US' }], 'Asia/Kolkata'),
+    ).toBe('INR');
+    expect(
+      resolveInitialCurrency(null, [{ currencyCode: 'USD', regionCode: 'US' }], 'Asia/Calcutta'),
+    ).toBe('INR');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'US' }], 'Asia/Dhaka')).toBe('BDT');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'US' }], 'Asia/Tokyo')).toBe('JPY');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'US' }], 'Europe/London')).toBe('GBP');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'US' }], 'Europe/Berlin')).toBe('EUR');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'IN' }], 'America/New_York')).toBe('USD');
+  });
+
+  it('falls back to locale hints when timezone is missing or unmapped', () => {
+    expect(resolveInitialCurrency(null, [{ currencyCode: 'USD' }], null)).toBe('USD');
+    expect(resolveInitialCurrency(null, [{ currencyCode: 'EUR' }], 'UTC')).toBe('EUR');
+    expect(resolveInitialCurrency(null, [{ currencyCode: 'GBP' }], 'Asia/Singapore')).toBe('GBP');
   });
 
   it('detects currency from region/country code', () => {
@@ -90,6 +106,6 @@ describe('resolveInitialCurrency', () => {
 
   it('falls back to DEFAULT_CURRENCY (INR) when unknown', () => {
     expect(resolveInitialCurrency(null, [])).toBe('INR');
-    expect(resolveInitialCurrency(null, [{ regionCode: 'ZZ' }])).toBe('INR');
+    expect(resolveInitialCurrency(null, [{ regionCode: 'ZZ' }], 'Asia/Singapore')).toBe('INR');
   });
 });

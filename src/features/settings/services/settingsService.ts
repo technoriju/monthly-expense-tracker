@@ -33,13 +33,14 @@ export const settingsService = {
   async hydrate(
     deviceLanguageCodes: readonly (string | null)[],
     deviceLocales: readonly DeviceLocaleHint[] = [],
+    deviceTimeZone?: string | null,
   ): Promise<void> {
     const stored = await settingsRepository.getAll();
     const storedCurrency = stored[SETTING_KEYS.currency];
     const storedThemeMode = stored[SETTING_KEYS.themeMode];
 
     const uiLanguage = resolveInitialLanguage(stored[SETTING_KEYS.uiLanguage], deviceLanguageCodes);
-    const currency = resolveInitialCurrency(storedCurrency, deviceLocales);
+    const currency = resolveInitialCurrency(storedCurrency, deviceLocales, deviceTimeZone);
     const themeMode = isThemeMode(storedThemeMode) ? storedThemeMode : 'system';
     const storedVoiceLanguage = stored[SETTING_KEYS.voiceLanguage];
     const voiceLanguage = isVoiceLanguage(storedVoiceLanguage)

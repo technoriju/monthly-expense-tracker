@@ -3,6 +3,7 @@
   "skip": "Skip",
   "getStarted": "Get Started",
   "language": "Language",
+  "currency": "Currency",
   "progress": "Step {{current}} of {{total}}",
   "slides": {
     "welcome": {

@@ -49,6 +49,7 @@ jest.mock('expo-router', () => ({
 
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],
+  getCalendars: () => [{ timeZone: null }],
 }));
 
 jest.mock('@/features/data-management/providers', () => ({

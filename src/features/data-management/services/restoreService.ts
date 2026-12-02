@@ -1,7 +1,5 @@
-import { getLocales } from 'expo-localization';
-
 import { dataRepository } from '@/database';
-import { settingsService } from '@/features/settings/services/settingsService';
+import { hydrateSettingsFromDevice } from '@/features/settings/services/hydrateFromDevice';
 import { useUiStore } from '@/store/uiStore';
 import { useVoiceDraftStore } from '@/store/voiceDraftStore';
 
@@ -54,7 +52,7 @@ export const restoreService = {
     // The data is committed at this point, so a failure below must not report "restore
     // failed": the restored preferences are stored and applied on the next start anyway.
     try {
-      await settingsService.hydrate(getLocales().map((l) => l.languageCode));
+      await hydrateSettingsFromDevice();
     } catch (error) {
       console.error('Applying restored preferences failed', error);
     }

@@ -22,6 +22,7 @@ jest.mock('@/database/client', () => ({
 
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],
+  getCalendars: () => [{ timeZone: null }],
 }));
 
 jest.mock('../providers', () => ({

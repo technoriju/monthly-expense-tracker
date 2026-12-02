@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Globe } from 'lucide-react-native';
+import { Coins, Globe } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,7 +16,9 @@ import { AppButton, AppIcon, AppScreen, AppText } from '@/components/ui';
 import { AppLockSetupStep } from '@/features/security/components/AppLockSetupStep';
 import { useAppLockCapabilities } from '@/features/security/hooks/useAppLockCapabilities';
 import { useActiveLanguage } from '@/hooks/useActiveLanguage';
+import { useSettingsStore } from '@/store/settingsStore';
 import { makeStyles, useTheme } from '@/theme';
+import { getCurrencyInfo } from '@/utils/money';
 
 import { useOnboarding } from '../hooks/useOnboarding';
 import { ONBOARDING_SLIDES, type OnboardingSlide } from '../slides';
@@ -31,6 +33,8 @@ export function OnboardingView() {
   const styles = useStyles();
   const { t } = useTranslation('onboarding');
   const language = useActiveLanguage();
+  const currency = useSettingsStore((s) => s.currency);
+  const currencyInfo = getCurrencyInfo(currency);
   const { finishing, finish } = useOnboarding();
   const listRef = useRef<FlatList<OnboardingSlide>>(null);
   const [pageWidth, setPageWidth] = useState(0);
@@ -72,16 +76,28 @@ export function OnboardingView() {
   return (
     <AppScreen scroll={false} edges={['top', 'left', 'right', 'bottom']}>
       <View style={styles.topBar}>
-        <Pressable
-          onPress={() => router.push('/settings/language')}
-          accessibilityRole="button"
-          accessibilityLabel={t('language')}
-          style={({ pressed }) => [styles.languageButton, pressed && styles.pressed]}>
-          <AppIcon icon={Globe} size="sm" color="primaryText" />
-          <AppText variant="bodySmall" color="primaryText" script={language.script}>
-            {language.nativeName}
-          </AppText>
-        </Pressable>
+        <View style={styles.topBarActions}>
+          <Pressable
+            onPress={() => router.push('/settings/language')}
+            accessibilityRole="button"
+            accessibilityLabel={t('language')}
+            style={({ pressed }) => [styles.topBarButton, pressed && styles.pressed]}>
+            <AppIcon icon={Globe} size="sm" color="primaryText" />
+            <AppText variant="bodySmall" color="primaryText" script={language.script}>
+              {language.nativeName}
+            </AppText>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push('/settings/currency')}
+            accessibilityRole="button"
+            accessibilityLabel={t('currency')}
+            style={({ pressed }) => [styles.topBarButton, pressed && styles.pressed]}>
+            <AppIcon icon={Coins} size="sm" color="primaryText" />
+            <AppText variant="bodySmall" color="primaryText" script="latin">
+              {currencyInfo.symbol} {currencyInfo.code}
+            </AppText>
+          </Pressable>
+        </View>
         {isLast ? null : (
           <AppButton label={t('skip')} variant="ghost" size="sm" onPress={leaveSlides} />
         )}
@@ -167,7 +183,12 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'space-between',
     minHeight: t.layout.minTouchTarget,
   },
-  languageButton: {
+  topBarActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.spacing.md,
+  },
+  topBarButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.spacing.xs,

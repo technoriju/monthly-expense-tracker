@@ -94,6 +94,12 @@ describe('OnboardingView', () => {
     expect(router.push).toHaveBeenCalledWith('/settings/language');
   });
 
+  it('opens the currency picker from the top bar', async () => {
+    await renderOnboarding();
+    await fireEvent.press(screen.getByLabelText('Currency'));
+    expect(router.push).toHaveBeenCalledWith('/settings/currency');
+  });
+
   it('renders in Bengali', async () => {
     await changeUiLanguage('bn');
     useSettingsStore.getState().applySettings({ uiLanguage: 'bn' });

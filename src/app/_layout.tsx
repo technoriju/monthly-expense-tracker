@@ -141,6 +141,7 @@ function RootNavigator() {
       <Stack.Screen name="categories" />
       <Stack.Screen name="settings" />
       <Stack.Screen name="settings/language" />
+      <Stack.Screen name="settings/currency" />
       <Stack.Screen name="settings/theme" />
       <Stack.Screen name="settings/voice" />
       <Stack.Screen name="settings/backup" />

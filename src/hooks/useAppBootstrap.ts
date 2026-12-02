@@ -1,9 +1,8 @@
 import { useFonts } from 'expo-font';
-import { getLocales } from 'expo-localization';
 import { useEffect, useState } from 'react';
 
 import { initializeDatabase } from '@/database';
-import { settingsService } from '@/features/settings/services/settingsService';
+import { hydrateSettingsFromDevice } from '@/features/settings/services/hydrateFromDevice';
 import { FONT_SOURCES } from '@/i18n/fonts';
 
 export type BootstrapStatus = 'loading' | 'ready' | 'error';
@@ -22,11 +21,7 @@ export function useAppBootstrap(): { status: BootstrapStatus; retry: () => void 
     (async () => {
       try {
         await initializeDatabase();
-        const locales = getLocales();
-        await settingsService.hydrate(
-          locales.map((l) => l.languageCode),
-          locales.map((l) => ({ currencyCode: l.currencyCode, regionCode: l.regionCode })),
-        );
+        await hydrateSettingsFromDevice();
         if (!cancelled) setDataStatus('ready');
       } catch (error) {
         console.error('App bootstrap failed', error);
