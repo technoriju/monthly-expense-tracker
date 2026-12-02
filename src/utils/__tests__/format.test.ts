@@ -25,9 +25,15 @@ describe('formatMoney (en-IN)', () => {
   });
 
   it('uses narrow currency symbols without country prefixes', () => {
+    expect(formatMoney(3_400, 'USD', 'en-IN')).toBe('$34');
     expect(formatMoney(123_400, 'USD', 'en-IN')).toBe('$1,234');
     expect(formatMoney(123_400, 'USD', 'bn-IN')).toBe('$1,234');
     expect(formatMoney(123_400, 'USD', 'hi-IN')).toBe('$1,234');
+    expect(formatMoney(-3_400, 'USD', 'en-IN', { signDisplay: 'exceptZero' })).toBe('-$34');
+    expect(formatMoney(3_400, 'USD', 'en-IN', { signDisplay: 'exceptZero' })).toBe('+$34');
+    expect(formatMoney(0, 'USD', 'en-IN', { signDisplay: 'always' })).toBe('+$0');
+    expect(formatMoney(0, 'USD', 'en-IN', { signDisplay: 'exceptZero' })).toBe('$0');
+    expect(formatMoney(-3_400, 'USD', 'en-IN', { signDisplay: 'never' })).toBe('$34');
     expect(formatMoney(1_234, 'JPY', 'en-IN')).toBe('¥1,234');
     expect(formatMoney(123_400, 'BDT', 'en-IN')).toBe('৳1,234');
   });

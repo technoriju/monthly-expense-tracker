@@ -19,19 +19,20 @@ export function formatMoney(
   locale: string,
   { signDisplay = 'auto' }: FormatMoneyOptions = {},
 ): string {
-  const { minorDigits } = getCurrencyInfo(currency);
+  const { symbol, minorDigits } = getCurrencyInfo(currency);
   const fractionDigits = isWholeAmount(amountMinor, currency) ? 0 : minorDigits;
-  const major = minorToMajorForDisplay(amountMinor, currency);
+  const absMajor = minorToMajorForDisplay(Math.abs(amountMinor), currency);
+  const sign = formatSign(amountMinor, signDisplay);
   try {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency,
-      currencyDisplay: 'narrowSymbol',
+    // Format magnitude with `decimal` and prefix our symbol directly: Android ICU renders
+    // USD as "US $ ..." under `style: 'currency'` even with `currencyDisplay: 'narrowSymbol'`.
+    const body = new Intl.NumberFormat(locale, {
+      style: 'decimal',
       minimumFractionDigits: fractionDigits,
       maximumFractionDigits: fractionDigits,
       numberingSystem: 'latn',
-      signDisplay,
-    }).format(major);
+    }).format(absMajor);
+    return `${sign}${symbol}${body}`;
   } catch {
     return formatMoneyFallback(amountMinor, currency, fractionDigits, signDisplay);
   }
@@ -52,15 +53,13 @@ export function formatMoneyFallback(
   const grouped =
     currency === 'INR' || currency === 'BDT' ? groupIndian(whole) : groupStandard(whole);
   const body = fractionDigits > 0 && minorDigits > 0 ? `${grouped}.${fraction}` : grouped;
-  const sign =
-    amountMinor < 0 && signDisplay !== 'never'
-      ? '-'
-      : amountMinor > 0 && (signDisplay === 'always' || signDisplay === 'exceptZero')
-        ? '+'
-        : amountMinor === 0 && signDisplay === 'always'
-          ? '+'
-          : '';
-  return `${sign}${symbol}${body}`;
+  return `${formatSign(amountMinor, signDisplay)}${symbol}${body}`;
+}
+
+function formatSign(amount: number, signDisplay: SignDisplay): string {
+  if (amount < 0) return signDisplay === 'never' ? '' : '-';
+  if (amount > 0) return signDisplay === 'always' || signDisplay === 'exceptZero' ? '+' : '';
+  return signDisplay === 'always' ? '+' : '';
 }
 
 /** 1234567 → "1,234,567" */
