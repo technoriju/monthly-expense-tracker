@@ -27,6 +27,8 @@ export interface CategoryQuickPickerProps {
   accessibilityLabel: string;
   /** Use smaller cells, icons and gaps for space-constrained layouts. */
   compact?: boolean;
+  /** Tile icon/padding size; defaults to 'md', 'sm' gives sleeker form tiles. */
+  size?: 'sm' | 'md';
 }
 
 /**
@@ -44,6 +46,7 @@ export function CategoryQuickPicker({
   onAddCategory,
   accessibilityLabel,
   compact = false,
+  size = 'md',
 }: CategoryQuickPickerProps) {
   const cellStyles = useCellStyles();
   const styles = useStyles();
@@ -51,6 +54,7 @@ export function CategoryQuickPicker({
   const nameOf = useCategoryName();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const dense = compact || size === 'sm';
 
   const split = splitQuickCategories(categories, type);
   const { quick } = split;
@@ -72,35 +76,38 @@ export function CategoryQuickPicker({
   return (
     <>
       <View
-        style={[cellStyles.grid, compact && cellStyles.gridCompact]}
+        style={[cellStyles.grid, dense && cellStyles.gridCompact]}
         accessibilityRole="radiogroup"
         accessibilityLabel={accessibilityLabel}>
         {quick.map((category) => (
           <CategoryCell
             key={category.id}
-            icon={<CategoryIcon category={category} size={compact ? 'sm' : 'md'} />}
+            icon={<CategoryIcon category={category} size={dense ? 'sm' : 'md'} />}
             label={nameOf(category)}
             selected={category.id === selectedId}
             onPress={() => onSelect(category.id)}
             compact={compact}
+            size={dense ? 'sm' : 'md'}
           />
         ))}
         {otherTile ? (
           <CategoryCell
-            icon={<CategoryIcon category={otherTile} size={compact ? 'sm' : 'md'} />}
+            icon={<CategoryIcon category={otherTile} size={dense ? 'sm' : 'md'} />}
             label={nameOf(otherTile)}
             selected={otherTile.id === selectedId}
             onPress={openOther}
             accessibilityHint={t('quickCategories.otherHint')}
             compact={compact}
+            size={dense ? 'sm' : 'md'}
           />
         ) : null}
         {onAddCategory ? (
           <CategoryCell
             compact={compact}
+            size={dense ? 'sm' : 'md'}
             icon={
-              <View style={[styles.addIcon, compact && styles.addIconSm]}>
-                <AppIcon icon={Plus} size={compact ? 'sm' : 'md'} color="primary" />
+              <View style={[styles.addIcon, dense && styles.addIconSm]}>
+                <AppIcon icon={Plus} size={dense ? 'sm' : 'md'} color="primary" />
               </View>
             }
             label={t('quickCategories.add')}
@@ -145,7 +152,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   addIconSm: {
-    width: 30,
-    height: 30,
+    width: 36,
+    height: 36,
   },
 }));

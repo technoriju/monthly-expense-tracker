@@ -45,9 +45,10 @@ function formatDuration(totalSeconds: number): string {
 export function VoiceEntryView() {
   const styles = useStyles();
   const { height } = useWindowDimensions();
-  const isCompact = height < 850;
   const isVerySmall = height < 680;
-  const micSize = isVerySmall ? 'small' : isCompact ? 'compact' : 'default';
+  const isCompact = isVerySmall;
+  const isStandard = !isVerySmall && height < 840;
+  const micSize = isVerySmall ? 'small' : isStandard ? 'compact' : 'default';
 
   const { t } = useTranslation('voice');
   const currency = useSettingsStore((s) => s.currency);
@@ -193,7 +194,7 @@ export function VoiceEntryView() {
         })}
       />
 
-      <LiveWaveform active={listening} compact={isCompact} />
+      <LiveWaveform active={listening} compact={isVerySmall || isStandard} />
 
       {status === 'idle' &&
       (state.localeSupport === 'onDevice' || state.localeSupport === 'network') ? (
@@ -248,7 +249,7 @@ export function VoiceEntryView() {
               label={t('actions.retry')}
               variant="secondary"
               onPress={retry}
-              size={isCompact ? 'sm' : 'md'}
+              size={isCompact || isStandard ? 'sm' : 'md'}
               fullWidth
             />
           </>
@@ -259,7 +260,7 @@ export function VoiceEntryView() {
             label={t('actions.cancel')}
             variant="secondary"
             onPress={cancel}
-            size={isCompact ? 'sm' : 'md'}
+            size={isCompact || isStandard ? 'sm' : 'md'}
             fullWidth
           />
         ) : null}
@@ -271,7 +272,7 @@ export function VoiceEntryView() {
                 label={t('actions.openSettings')}
                 variant="secondary"
                 onPress={() => void Linking.openSettings()}
-                size={isCompact ? 'sm' : 'md'}
+                size={isCompact || isStandard ? 'sm' : 'md'}
                 fullWidth
               />
             ) : null}
@@ -282,7 +283,7 @@ export function VoiceEntryView() {
             label={t('actions.manual')}
             variant="ghost"
             onPress={openManual}
-            size={isCompact ? 'sm' : 'md'}
+            size={isCompact || isStandard ? 'sm' : 'md'}
             fullWidth
           />
         )}
@@ -293,26 +294,26 @@ export function VoiceEntryView() {
 
 const useStyles = makeStyles((t) => ({
   screenContent: {
-    gap: t.spacing.sm,
+    gap: t.spacing.md,
     paddingBottom: t.spacing.md,
   },
   screenContentCompact: {
-    gap: 6,
-    paddingBottom: t.spacing.xs,
+    gap: t.spacing.sm,
+    paddingBottom: t.spacing.sm,
   },
   screenContentVerySmall: {
-    gap: 4,
-    paddingBottom: 2,
+    gap: t.spacing.sm,
+    paddingBottom: t.spacing.xs,
   },
-  hero: { alignItems: 'center', gap: t.spacing.xs, paddingTop: t.spacing.xl },
-  heroCompact: { gap: 2, paddingTop: t.spacing.md },
-  heroVerySmall: { gap: 2, paddingTop: t.spacing.xs },
-  texts: { alignItems: 'center', gap: 2 },
-  transcript: { gap: 2 },
-  transcriptCompact: { gap: 1 },
+  hero: { alignItems: 'center', gap: t.spacing.sm, paddingTop: t.spacing.md },
+  heroCompact: { gap: t.spacing.xs, paddingTop: t.spacing.sm },
+  heroVerySmall: { gap: t.spacing.xs, paddingTop: t.spacing.xs },
+  texts: { alignItems: 'center', gap: t.spacing.xs },
+  transcript: { gap: t.spacing.xs },
+  transcriptCompact: { gap: t.spacing.xs },
   errorCard: { gap: t.spacing.xs },
   errorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: t.spacing.xs },
   flex: { flex: 1 },
-  actions: { gap: t.spacing.xs, paddingTop: 2 },
-  actionsCompact: { gap: 4, paddingTop: 0 },
+  actions: { gap: t.spacing.sm, paddingTop: t.spacing.xs },
+  actionsCompact: { gap: t.spacing.xs, paddingTop: 0 },
 }));

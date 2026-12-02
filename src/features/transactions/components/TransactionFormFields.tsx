@@ -42,6 +42,8 @@ export interface TransactionFormFieldsProps {
   onAddCategory: (name: string) => Promise<Category>;
   hints?: TransactionFieldHints;
   compact?: boolean;
+  /** Moderate spacing for standard-height phones (680-839pt) so the whole form fits cleanly. */
+  dense?: boolean;
 }
 
 /**
@@ -57,6 +59,7 @@ export function TransactionFormFields({
   onAddCategory,
   hints = {},
   compact = false,
+  dense = false,
 }: TransactionFormFieldsProps) {
   const styles = useStyles();
   const type = useWatch({ control, name: 'type' });
@@ -90,9 +93,10 @@ export function TransactionFormFields({
                 ) : null}
               </View>
             ) : (
-              <View style={fieldState.error ? styles.gridErrored : null}>
+              <View style={[styles.categoryBox, fieldState.error ? styles.gridErrored : null]}>
                 <CategoryQuickPicker
                   compact={compact}
+                  size="sm"
                   accessibilityLabel={t('fields.category')}
                   type={type}
                   categories={categories}
@@ -113,7 +117,7 @@ export function TransactionFormFields({
         )}
       />
 
-      <View style={[styles.fields, compact && styles.fieldsCompact]}>
+      <View style={[styles.fields, dense && styles.fieldsDense, compact && styles.fieldsCompact]}>
         <View style={styles.row}>
           <View style={styles.col}>
             <Controller
@@ -150,6 +154,7 @@ export function TransactionFormFields({
                 <View style={[styles.group, compact && styles.groupCompact]}>
                   <DateField
                     compact={compact}
+                    dateStyle="medium"
                     label={t('fields.date')}
                     value={field.value}
                     onChange={field.onChange}
@@ -172,6 +177,7 @@ export function TransactionFormFields({
           render={({ field, fieldState }) => (
             <AppInput
               compact={compact}
+              multilineSize="compact"
               label={t('fields.note')}
               placeholder={t('fields.notePlaceholder')}
               value={field.value}
@@ -240,17 +246,23 @@ function SaveError({ control }: { control: Control<TransactionFormValues> }) {
 
 const useStyles = makeStyles((t) => ({
   group: { gap: t.spacing.sm },
-  groupCompact: { gap: 2 },
+  groupCompact: { gap: t.spacing.xs },
   fields: { gap: t.spacing.lg },
+  fieldsDense: { gap: t.spacing.md },
   fieldsCompact: { gap: t.spacing.sm },
   row: { flexDirection: 'row', gap: t.spacing.sm },
   col: { flex: 1 },
   inlineError: { gap: t.spacing.sm, alignItems: 'flex-start' },
-  gridErrored: {
+  categoryBox: {
     borderRadius: t.radius.lg,
     borderWidth: t.layout.borderWidth,
+    borderColor: t.colors.border,
+    backgroundColor: t.colors.surface,
+    paddingVertical: t.spacing.sm,
+    paddingHorizontal: t.spacing.xs,
+  },
+  gridErrored: {
     borderColor: t.colors.expense,
-    padding: t.spacing.xs,
   },
   errorBanner: {
     flexDirection: 'row',

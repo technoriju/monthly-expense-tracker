@@ -21,6 +21,8 @@ export interface DateFieldProps {
   minimumDate?: IsoDate;
   maximumDate?: IsoDate;
   compact?: boolean;
+  /** 'medium' uses abbreviated month ("2 Dec 2026") so side-by-side fields never truncate. */
+  dateStyle?: 'long' | 'medium';
 }
 
 /**
@@ -36,6 +38,7 @@ export function DateField({
   minimumDate,
   maximumDate,
   compact = false,
+  dateStyle = 'long',
 }: DateFieldProps) {
   const styles = useStyles();
   const { t } = useTranslation('transactions');
@@ -48,7 +51,11 @@ export function DateField({
   const current = value ? fromIsoDate(value) : new Date();
   const min = minimumDate ? fromIsoDate(minimumDate) : undefined;
   const max = maximumDate ? fromIsoDate(maximumDate) : undefined;
-  const display = value ? format.longDate(value) : (placeholder ?? '');
+  const display = value
+    ? dateStyle === 'medium'
+      ? format.mediumDate(value)
+      : format.longDate(value)
+    : (placeholder ?? '');
 
   const open = () => {
     if (Platform.OS === 'android') {
@@ -75,6 +82,7 @@ export function DateField({
         accessibilityHint={error ?? t('fields.dateHint')}
         style={({ pressed }) => [
           styles.field,
+          dateStyle === 'medium' && styles.fieldMedium,
           compact && styles.fieldCompact,
           error ? styles.errored : null,
           pressed && styles.pressed,
@@ -140,8 +148,11 @@ const useStyles = makeStyles((t) => ({
     borderColor: t.colors.border,
     backgroundColor: t.colors.surface,
   },
+  fieldMedium: {
+    paddingHorizontal: t.spacing.md,
+  },
   fieldCompact: {
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: t.spacing.md,
   },
   value: { flex: 1 },

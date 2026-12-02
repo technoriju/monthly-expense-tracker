@@ -3,7 +3,7 @@ import { Mic, MicOff } from 'lucide-react-native';
 import { useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, useWindowDimensions, View } from 'react-native';
 
 import {
   AppButton,
@@ -85,24 +85,76 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
   };
   const saving = isSubmitting || form.formState.isSubmitting;
   const { height } = useWindowDimensions();
-  const isCompact = height < 850;
-  const isVerySmall = height < 680;
+  const isCompact = height < 680;
+  const isStandard = !isCompact && height < 840;
   const title =
     type === 'income'
       ? t('review.titleIncome', { defaultValue: t('review.title') })
       : t('review.titleExpense', { defaultValue: t('review.title') });
 
+  const actions = (
+    <View style={[styles.actions, isCompact && styles.actionsCompact]}>
+      <AppButton
+        label={t('review.confirm')}
+        onPress={() => void submit()}
+        loading={saving}
+        size={isCompact ? 'sm' : 'md'}
+        fullWidth
+        testID="voice-confirm"
+      />
+      <View style={styles.secondaryActions}>
+        <View style={styles.actionCol}>
+          <AppButton
+            label={t('review.recordAgain')}
+            variant="secondary"
+            icon={Mic}
+            onPress={recordAgain}
+            disabled={saving}
+            size={isCompact || isStandard ? 'sm' : 'md'}
+            style={styles.secondaryButton}
+            fullWidth
+          />
+        </View>
+        <View style={styles.actionCol}>
+          <AppButton
+            label={t('review.cancel')}
+            variant="ghost"
+            onPress={discard}
+            disabled={saving}
+            size={isCompact || isStandard ? 'sm' : 'md'}
+            style={styles.secondaryButton}
+            fullWidth
+          />
+        </View>
+      </View>
+    </View>
+  );
+
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <AppScreen
         scrollRef={scrollRef}
-        bounces={isVerySmall}
+        bounces={isCompact}
         edges={['top', 'left', 'right', 'bottom']}
-        contentStyle={[styles.content, isCompact && styles.contentCompact]}
+        contentStyle={[
+          styles.content,
+          isStandard && styles.contentStandard,
+          isCompact && styles.contentCompact,
+        ]}
+        footer={
+          isCompact ? undefined : (
+            <View style={styles.footerBar}>
+              <View style={styles.footerInner}>{actions}</View>
+            </View>
+          )
+        }
         header={<AppHeader title={title} back />}>
-        <View style={[styles.mainSection, isCompact && styles.mainSectionCompact]}>
+        <View
+          style={[
+            styles.mainSection,
+            isStandard && styles.mainSectionStandard,
+            isCompact && styles.mainSectionCompact,
+          ]}>
           <Controller
             control={form.control}
             name="type"
@@ -128,44 +180,11 @@ function VoiceReviewForm({ draft }: { draft: VoiceExpenseDraft }) {
             onAddCategory={addCategory}
             hints={hints}
             compact={isCompact}
+            dense={isStandard}
           />
         </View>
 
-        <View style={[styles.actions, isCompact && styles.actionsCompact]}>
-          <AppButton
-            label={t('review.confirm')}
-            onPress={() => void submit()}
-            loading={saving}
-            size={isCompact ? 'sm' : 'md'}
-            fullWidth
-            testID="voice-confirm"
-          />
-          <View style={styles.secondaryActions}>
-            <View style={styles.actionCol}>
-              <AppButton
-                label={t('review.recordAgain')}
-                variant="secondary"
-                icon={Mic}
-                onPress={recordAgain}
-                disabled={saving}
-                size={isCompact ? 'sm' : 'md'}
-                style={styles.secondaryButton}
-                fullWidth
-              />
-            </View>
-            <View style={styles.actionCol}>
-              <AppButton
-                label={t('review.cancel')}
-                variant="ghost"
-                onPress={discard}
-                disabled={saving}
-                size={isCompact ? 'sm' : 'md'}
-                style={styles.secondaryButton}
-                fullWidth
-              />
-            </View>
-          </View>
-        </View>
+        {isCompact ? actions : null}
       </AppScreen>
     </KeyboardAvoidingView>
   );
@@ -175,27 +194,45 @@ const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
   content: {
     flexGrow: 1,
-    justifyContent: 'space-between',
+    gap: t.spacing.lg,
+    paddingBottom: t.spacing.lg,
+  },
+  contentStandard: {
     gap: t.spacing.md,
     paddingBottom: t.spacing.md,
   },
   contentCompact: {
-    gap: t.spacing.xs,
-    paddingBottom: t.spacing.xs,
+    gap: t.spacing.sm,
+    paddingBottom: t.spacing.sm,
   },
   mainSection: {
+    gap: t.spacing.lg,
+  },
+  mainSectionStandard: {
     gap: t.spacing.md,
   },
   mainSectionCompact: {
-    gap: t.spacing.xs,
+    gap: t.spacing.sm,
+  },
+  footerBar: {
+    borderTopWidth: t.layout.hairline,
+    borderTopColor: t.colors.border,
+    backgroundColor: t.colors.background,
+  },
+  footerInner: {
+    width: '100%',
+    maxWidth: t.layout.maxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: t.layout.screenGutter,
+    paddingTop: t.spacing.sm,
+    paddingBottom: t.spacing.md,
   },
   actions: {
     gap: t.spacing.sm,
-    paddingTop: t.spacing.xs,
   },
   actionsCompact: {
-    gap: 6,
-    paddingTop: 2,
+    gap: t.spacing.sm,
+    paddingTop: t.spacing.xs,
   },
   secondaryActions: {
     flexDirection: 'row',

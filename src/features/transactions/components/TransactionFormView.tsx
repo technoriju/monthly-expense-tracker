@@ -36,11 +36,9 @@ export function TransactionFormView({ mode }: { mode: TransactionFormMode }) {
   const confirmDelete = useDeleteTransaction();
   const { height } = useWindowDimensions();
 
-  // Screen height thresholds:
-  // Compact on any device <= 850pt to ensure entire form fits without scrolling
-  // Very small on devices <= 680pt (e.g. iPhone SE)
-  const isCompact = height < 850;
-  const isVerySmall = height < 680;
+  // Small screens (< 680pt) scroll with actions inline; all other screens adapt gaps and pin actions.
+  const isCompact = height < 680;
+  const isStandard = !isCompact && height < 840;
 
   const defaults: TransactionFormValues =
     mode.kind === 'edit'
@@ -79,6 +77,28 @@ export function TransactionFormView({ mode }: { mode: TransactionFormMode }) {
   const onDelete =
     mode.kind === 'edit' ? () => confirmDelete(mode.transaction, () => router.back()) : undefined;
 
+  const actions = (
+    <View style={styles.actionsRow}>
+      <View style={styles.cancelAction}>
+        <AppButton
+          label={t('actions.cancel')}
+          variant="ghost"
+          onPress={() => router.back()}
+          disabled={isSubmitting}
+          fullWidth
+        />
+      </View>
+      <View style={styles.saveAction}>
+        <AppButton
+          label={t('actions.save')}
+          onPress={() => void submit()}
+          loading={isSubmitting || formState.isSubmitting}
+          fullWidth
+        />
+      </View>
+    </View>
+  );
+
   return (
     <KeyboardAvoidingView
       style={styles.flex}
@@ -87,12 +107,20 @@ export function TransactionFormView({ mode }: { mode: TransactionFormMode }) {
       behavior="padding">
       <AppScreen
         scrollRef={scrollRef}
-        bounces={isVerySmall}
+        bounces={isCompact}
         edges={['top', 'left', 'right', 'bottom']}
         contentStyle={[
           styles.screenContent,
+          isStandard && styles.screenContentStandard,
           isCompact && styles.screenContentCompact,
         ]}
+        footer={
+          isCompact ? undefined : (
+            <View style={styles.footerBar}>
+              <View style={styles.footerInner}>{actions}</View>
+            </View>
+          )
+        }
         header={
           <AppHeader
             title={title}
@@ -109,7 +137,12 @@ export function TransactionFormView({ mode }: { mode: TransactionFormMode }) {
             }
           />
         }>
-        <View style={[styles.mainSection, isCompact && styles.mainSectionCompact]}>
+        <View
+          style={[
+            styles.mainSection,
+            isStandard && styles.mainSectionStandard,
+            isCompact && styles.mainSectionCompact,
+          ]}>
           <Controller
             control={control}
             name="type"
@@ -134,28 +167,11 @@ export function TransactionFormView({ mode }: { mode: TransactionFormMode }) {
             onRetryCategories={retryCategories}
             onAddCategory={addCategory}
             compact={isCompact}
+            dense={isStandard}
           />
         </View>
 
-        <View style={styles.actionsRow}>
-          <View style={styles.cancelAction}>
-            <AppButton
-              label={t('actions.cancel')}
-              variant="ghost"
-              onPress={() => router.back()}
-              disabled={isSubmitting}
-              fullWidth
-            />
-          </View>
-          <View style={styles.saveAction}>
-            <AppButton
-              label={t('actions.save')}
-              onPress={() => void submit()}
-              loading={isSubmitting || formState.isSubmitting}
-              fullWidth
-            />
-          </View>
-        </View>
+        {isCompact ? actions : null}
       </AppScreen>
     </KeyboardAvoidingView>
   );
@@ -165,25 +181,43 @@ const useStyles = makeStyles((t) => ({
   flex: { flex: 1 },
   screenContent: {
     flexGrow: 1,
-    justifyContent: 'space-between',
+    paddingBottom: t.spacing.lg,
+    gap: t.spacing.lg,
+  },
+  screenContentStandard: {
     paddingBottom: t.spacing.md,
     gap: t.spacing.md,
   },
   screenContentCompact: {
-    paddingBottom: t.spacing.xs,
-    gap: t.spacing.xs,
+    paddingBottom: t.spacing.sm,
+    gap: t.spacing.sm,
   },
   mainSection: {
+    gap: t.spacing.lg,
+  },
+  mainSectionStandard: {
     gap: t.spacing.md,
   },
   mainSectionCompact: {
-    gap: t.spacing.xs,
+    gap: t.spacing.sm,
+  },
+  footerBar: {
+    borderTopWidth: t.layout.hairline,
+    borderTopColor: t.colors.border,
+    backgroundColor: t.colors.background,
+  },
+  footerInner: {
+    width: '100%',
+    maxWidth: t.layout.maxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: t.layout.screenGutter,
+    paddingTop: t.spacing.sm,
+    paddingBottom: t.spacing.md,
   },
   actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.spacing.sm,
-    paddingTop: t.spacing.xs,
   },
   cancelAction: {
     flex: 1,

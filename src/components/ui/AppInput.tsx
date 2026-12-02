@@ -17,6 +17,8 @@ export interface AppInputProps extends Omit<TextInputProps, 'style' | 'placehold
   helperText?: string;
   /** More compact vertical padding and height for space-constrained layouts. */
   compact?: boolean;
+  /** Shorter starting height for multiline inputs (e.g. transaction note). */
+  multilineSize?: 'default' | 'compact';
 }
 
 export function AppInput({
@@ -27,6 +29,7 @@ export function AppInput({
   helperText,
   compact = false,
   multiline,
+  multilineSize = 'default',
   onFocus,
   onBlur,
   ...rest
@@ -47,7 +50,8 @@ export function AppInput({
         style={[
           styles.field,
           compact && styles.fieldCompact,
-          multiline && (compact ? styles.multilineCompact : styles.multiline),
+          multiline &&
+            (compact || multilineSize === 'compact' ? styles.multilineCompact : styles.multiline),
           focused && styles.focused,
           error ? styles.errored : null,
         ]}>
@@ -102,13 +106,13 @@ const useStyles = makeStyles((t) => ({
     backgroundColor: t.colors.surface,
   },
   fieldCompact: {
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: t.spacing.md,
   },
   multiline: { minHeight: t.layout.noteInputHeight, alignItems: 'flex-start' },
   multilineCompact: {
-    minHeight: 36,
-    maxHeight: 64,
+    minHeight: 52,
+    maxHeight: 84,
     alignItems: 'flex-start',
   },
   prefix: { justifyContent: 'center' },
@@ -119,7 +123,7 @@ const useStyles = makeStyles((t) => ({
     textAlign: 'auto',
   },
   inputCompact: {
-    paddingVertical: 2,
+    paddingVertical: t.spacing.sm,
   },
   multilineInput: { textAlignVertical: 'top' },
   focused: { borderColor: t.colors.primary },

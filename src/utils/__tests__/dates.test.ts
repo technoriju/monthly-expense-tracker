@@ -1,4 +1,11 @@
-import { formatMonthYear, getGreetingKey, getRelativeDayKey, toIsoDate } from '../dates';
+import {
+  formatLongDate,
+  formatMediumDate,
+  formatMonthYear,
+  getGreetingKey,
+  getRelativeDayKey,
+  toIsoDate,
+} from '../dates';
 
 describe('dates', () => {
   it('formats local calendar dates as YYYY-MM-DD', () => {
@@ -28,5 +35,10 @@ describe('dates', () => {
     expect(formatMonthYear(may, 'en', 'en-IN')).toBe('May 2025');
     expect(formatMonthYear(may, 'bn', 'bn-IN')).toContain('মে');
     expect(formatMonthYear(may, 'hi', 'hi-IN')).toContain('मई');
+  });
+
+  it('formats medium and long dates per language', () => {
+    expect(formatMediumDate('2026-12-02', 'en')).toBe('2 Dec 2026');
+    expect(formatLongDate('2026-12-02', 'en')).toBe('2 December 2026');
   });
 });

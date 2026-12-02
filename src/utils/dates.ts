@@ -86,6 +86,11 @@ export function formatLongDate(isoDate: IsoDate, language: LanguageCode): string
   return format(parseISO(isoDate), 'd MMMM yyyy', { locale: DATE_FNS_LOCALES[language] ?? enIN });
 }
 
+/** "22 May 2025" / "2 Dec 2026" style date for narrow side-by-side form fields. */
+export function formatMediumDate(isoDate: IsoDate, language: LanguageCode): string {
+  return format(parseISO(isoDate), 'd MMM yyyy', { locale: DATE_FNS_LOCALES[language] ?? enIN });
+}
+
 /** Short month name ("Jan", "জানু") for month pickers. */
 export function formatMonthShort(date: Date, language: LanguageCode): string {
   return format(date, 'LLL', { locale: DATE_FNS_LOCALES[language] ?? enIN });

@@ -3,6 +3,7 @@ import type { MinorAmount } from '@/types/money';
 import {
   formatDayOfMonth,
   formatLongDate,
+  formatMediumDate,
   formatMonthShort,
   formatMonthYear,
   formatShortDate,
@@ -24,6 +25,7 @@ export function useFormatters() {
     monthYear: (date: Date) => formatMonthYear(date, language.code, language.locale),
     monthShort: (date: Date) => formatMonthShort(date, language.code),
     shortDate: (isoDate: IsoDate) => formatShortDate(isoDate, language.code),
+    mediumDate: (isoDate: IsoDate) => formatMediumDate(isoDate, language.code),
     longDate: (isoDate: IsoDate) => formatLongDate(isoDate, language.code),
     weekdayShort: (date: Date) => formatWeekdayShort(date, language.code),
     dayOfMonth: (isoDate: IsoDate) => formatDayOfMonth(isoDate, language.code),

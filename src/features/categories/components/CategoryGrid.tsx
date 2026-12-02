@@ -13,6 +13,7 @@ export interface CategoryCellProps {
   onPress: () => void;
   accessibilityHint?: string;
   compact?: boolean;
+  size?: 'sm' | 'md';
 }
 
 /** One quarter-width tile of the category grid: icon circle above a label. */
@@ -23,6 +24,7 @@ export function CategoryCell({
   onPress,
   accessibilityHint,
   compact = false,
+  size = 'md',
 }: CategoryCellProps) {
   const styles = useCellStyles();
   const isRadio = selected !== undefined;
@@ -35,7 +37,7 @@ export function CategoryCell({
       accessibilityHint={accessibilityHint}
       style={({ pressed }) => [
         styles.cell,
-        compact && styles.compactCell,
+        (compact || size === 'sm') && styles.compactCell,
         selected && styles.selected,
         pressed && styles.pressed,
       ]}>
@@ -44,7 +46,9 @@ export function CategoryCell({
         variant={compact ? 'caption' : 'bodySmall'}
         color={selected ? 'primaryText' : 'textPrimary'}
         align="center"
-        numberOfLines={compact ? 1 : 2}>
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.82}>
         {label}
       </AppText>
     </Pressable>
@@ -53,7 +57,7 @@ export function CategoryCell({
 
 export const useCellStyles = makeStyles((t) => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: t.spacing.sm },
-  gridCompact: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 2 },
+  gridCompact: { flexDirection: 'row', flexWrap: 'wrap', rowGap: t.spacing.xs },
   cell: {
     width: '25%',
     alignItems: 'center',
@@ -65,9 +69,9 @@ export const useCellStyles = makeStyles((t) => ({
     borderColor: 'transparent',
   },
   compactCell: {
-    paddingVertical: 2,
-    paddingHorizontal: 1,
-    gap: 1,
+    paddingVertical: 6,
+    paddingHorizontal: 2,
+    gap: t.spacing.xs,
   },
   selected: { backgroundColor: t.colors.primarySoft, borderColor: t.colors.primary },
   pressed: { opacity: t.layout.pressedOpacity },

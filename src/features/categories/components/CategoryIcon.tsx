@@ -35,7 +35,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   circleSm: {
-    width: 30,
-    height: 30,
+    width: 36,
+    height: 36,
   },
 }));
