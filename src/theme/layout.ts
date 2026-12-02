@@ -17,8 +17,6 @@ export const layout = {
   preloaderLogoSize: 160,
   onboardingArtSize: 200,
   onboardingArtIconSize: 88,
-  pagerDotSize: 8,
-  pagerDotActiveWidth: 24,
   categoryIconSize: 44,
   donutSize: 132,
   donutLargeSize: 184,

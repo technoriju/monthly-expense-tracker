@@ -1,45 +1,35 @@
 {
-  "next": "Next",
-  "skip": "Skip",
   "getStarted": "Get Started",
-  "language": "Language",
-  "currency": "Currency",
-  "progress": "Step {{current}} of {{total}}",
-  "slides": {
-    "welcome": {
-      "title": "Welcome to Khoroch",
-      "chip": "Track • Manage • Save",
-      "body": "Keep track of your monthly Cash In and Cash Out. Everything stays on this phone and works offline."
-    },
-    "add": {
-      "title": "Add Cash In & Cash Out",
-      "chip": "Tap the + button",
-      "body": "Choose Cash Out or Cash In, pick a category, enter the amount and date, then save."
-    },
-    "voice": {
-      "title": "Speak Your Expenses",
-      "chip": "“Bazar 100”",
-      "body": "Open Voice and speak in Bengali, Hindi or English. You always review the entry before it is saved."
-    },
-    "categories": {
-      "title": "Organise with Categories",
-      "chip": "More → Categories",
-      "body": "Use the ready-made categories or create your own for Cash In and Cash Out."
-    },
-    "budgets": {
-      "title": "Set Monthly Budgets",
-      "chip": "Reports → Budget",
-      "body": "Set an overall or per-category limit for the month. You are warned at 80%, 90% and 100%."
-    },
-    "reports": {
-      "title": "See Where Money Goes",
-      "chip": "Reports",
-      "body": "Charts, category breakdown and a monthly calendar show your spending at a glance."
-    },
-    "settings": {
-      "title": "Make It Yours",
-      "chip": "More → Settings",
-      "body": "Change the language, theme and voice language, and back up or restore your data."
+  "hero": {
+    "title": "Welcome to Khoroch",
+    "badge": "Track • Manage • Save",
+    "subtitle": "Your monthly Cash In and Cash Out tracker. Private, offline, and stored only on this phone."
+  },
+  "setup": {
+    "title": "Choose Language & Currency",
+    "language": "Language",
+    "currency": "Currency",
+    "currencyPreview": "Amounts will appear like {{sample}}"
+  },
+  "overview": {
+    "title": "How Khoroch Works",
+    "items": {
+      "track": {
+        "title": "Add Cash In & Cash Out",
+        "body": "Tap + anytime to record expenses or income with ready-made or custom categories."
+      },
+      "voice": {
+        "title": "Speak Your Expenses",
+        "body": "Use Voice in English, Bengali, or Hindi (e.g. “Bazar 100”). You always review before saving."
+      },
+      "budgets": {
+        "title": "Budgets & Clear Reports",
+        "body": "Set monthly limits with 80%, 90%, and 100% alerts, and inspect charts and calendar spending."
+      },
+      "offline": {
+        "title": "Offline, Private & Flexible",
+        "body": "Works without internet. Back up, export CSV, or turn on App Lock anytime in Settings."
+      }
     }
   },
   "appLock": {

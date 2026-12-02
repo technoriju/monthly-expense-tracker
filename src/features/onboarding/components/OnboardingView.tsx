@@ -1,72 +1,56 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
 import { Coins, Globe } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  FlatList,
-  Pressable,
-  View,
-  type LayoutChangeEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
+import { View } from 'react-native';
 
-import { AppButton, AppIcon, AppScreen, AppText } from '@/components/ui';
+import { AppButton, AppCard, AppChip, AppIcon, AppScreen, AppText } from '@/components/ui';
 import { AppLockSetupStep } from '@/features/security/components/AppLockSetupStep';
 import { useAppLockCapabilities } from '@/features/security/hooks/useAppLockCapabilities';
-import { useActiveLanguage } from '@/hooks/useActiveLanguage';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useCurrencySettings } from '@/features/settings/hooks/useCurrencySettings';
+import { useLanguageSettings } from '@/features/settings/hooks/useLanguageSettings';
+import { useFormatters } from '@/hooks/useFormatters';
 import { makeStyles, useTheme } from '@/theme';
 import { getCurrencyInfo } from '@/utils/money';
 
+import {
+  ONBOARDING_HIGHLIGHTS,
+  type HighlightTone,
+  type OnboardingHighlight,
+} from '../highlights';
 import { useOnboarding } from '../hooks/useOnboarding';
-import { ONBOARDING_SLIDES, type OnboardingSlide } from '../slides';
 
 const LOGO = require('../../../../assets/images/logo.png') as number;
+const SAMPLE_MAJOR_AMOUNT = 1000;
 
 /**
- * First-launch walkthrough (reference row 1, col 2): swipeable slides, dots, Next / Get Started,
- * then an optional app-lock step when the phone has a screen lock.
+ * First-launch onboarding: single setup-and-overview screen (language, currency, app summary),
+ * followed by an optional app-lock step when the device has a screen lock.
  */
 export function OnboardingView() {
   const styles = useStyles();
   const { t } = useTranslation('onboarding');
-  const language = useActiveLanguage();
-  const currency = useSettingsStore((s) => s.currency);
-  const currencyInfo = getCurrencyInfo(currency);
+  const { money } = useFormatters();
   const { finishing, finish } = useOnboarding();
-  const listRef = useRef<FlatList<OnboardingSlide>>(null);
-  const [pageWidth, setPageWidth] = useState(0);
-  const [index, setIndex] = useState(0);
   const [showLockStep, setShowLockStep] = useState(false);
   const lockCapabilities = useAppLockCapabilities();
+  const {
+    current: currentLanguage,
+    options: languageOptions,
+    selectLanguage,
+  } = useLanguageSettings();
+  const {
+    current: currentCurrency,
+    options: currencyOptions,
+    selectCurrency,
+  } = useCurrencySettings();
 
-  const total = ONBOARDING_SLIDES.length;
-  const isLast = index === total - 1;
+  const sampleMinor = SAMPLE_MAJOR_AMOUNT * 10 ** getCurrencyInfo(currentCurrency).minorDigits;
+  const sampleFormatted = money(sampleMinor);
 
-  function onLayout(e: LayoutChangeEvent) {
-    setPageWidth(e.nativeEvent.layout.width);
-  }
-
-  function onScrollEnd(e: NativeSyntheticEvent<NativeScrollEvent>) {
-    if (pageWidth > 0) setIndex(Math.round(e.nativeEvent.contentOffset.x / pageWidth));
-  }
-
-  /** Slides done or skipped: offer the app lock, or finish when the phone has no lock. */
-  function leaveSlides() {
+  function handleGetStarted() {
     if (lockCapabilities?.hasSecurity) setShowLockStep(true);
     else void finish();
-  }
-
-  function next() {
-    if (isLast) {
-      leaveSlides();
-      return;
-    }
-    const target = index + 1;
-    listRef.current?.scrollToOffset({ offset: target * pageWidth, animated: true });
-    setIndex(target);
   }
 
   if (showLockStep) {
@@ -74,161 +58,236 @@ export function OnboardingView() {
   }
 
   return (
-    <AppScreen scroll={false} edges={['top', 'left', 'right', 'bottom']}>
-      <View style={styles.topBar}>
-        <View style={styles.topBarActions}>
-          <Pressable
-            onPress={() => router.push('/settings/language')}
-            accessibilityRole="button"
-            accessibilityLabel={t('language')}
-            style={({ pressed }) => [styles.topBarButton, pressed && styles.pressed]}>
-            <AppIcon icon={Globe} size="sm" color="primaryText" />
-            <AppText variant="bodySmall" color="primaryText" script={language.script}>
-              {language.nativeName}
-            </AppText>
-          </Pressable>
-          <Pressable
-            onPress={() => router.push('/settings/currency')}
-            accessibilityRole="button"
-            accessibilityLabel={t('currency')}
-            style={({ pressed }) => [styles.topBarButton, pressed && styles.pressed]}>
-            <AppIcon icon={Coins} size="sm" color="primaryText" />
-            <AppText variant="bodySmall" color="primaryText" script="latin">
-              {currencyInfo.symbol} {currencyInfo.code}
-            </AppText>
-          </Pressable>
+    <AppScreen
+      edges={['top', 'left', 'right', 'bottom']}
+      contentStyle={styles.content}
+      footer={
+        <View style={styles.footer}>
+          <View style={styles.footerInner}>
+            <AppButton
+              label={t('getStarted')}
+              onPress={handleGetStarted}
+              loading={finishing}
+              fullWidth
+              testID="onboarding-get-started"
+            />
+          </View>
         </View>
-        {isLast ? null : (
-          <AppButton label={t('skip')} variant="ghost" size="sm" onPress={leaveSlides} />
-        )}
+      }>
+      <View style={styles.hero}>
+        <View style={styles.logoFrame}>
+          <Image source={LOGO} style={styles.logo} contentFit="contain" accessible={false} />
+        </View>
+        <View style={styles.badge}>
+          <AppText variant="bodySmall" color="primaryText" align="center">
+            {t('hero.badge')}
+          </AppText>
+        </View>
+        <AppText variant="heading1" align="center" accessibilityRole="header">
+          {t('hero.title')}
+        </AppText>
+        <AppText variant="body" color="textSecondary" align="center">
+          {t('hero.subtitle')}
+        </AppText>
       </View>
 
-      <View style={styles.pager} onLayout={onLayout} testID="onboarding-pager">
-        {pageWidth > 0 ? (
-          <FlatList
-            ref={listRef}
-            data={ONBOARDING_SLIDES}
-            keyExtractor={(s) => s.id}
-            horizontal
-            pagingEnabled
-            bounces={false}
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={onScrollEnd}
-            getItemLayout={(_, i) => ({ length: pageWidth, offset: pageWidth * i, index: i })}
-            renderItem={({ item }) => <Slide slide={item} width={pageWidth} />}
-          />
-        ) : null}
-      </View>
+      <AppCard padding="lg" style={styles.card}>
+        <AppText variant="heading3" accessibilityRole="header">
+          {t('setup.title')}
+        </AppText>
 
-      <View
-        style={styles.dots}
-        accessible
-        accessibilityLabel={t('progress', { current: index + 1, total })}>
-        {ONBOARDING_SLIDES.map((s, i) => (
-          <View key={s.id} style={[styles.dot, i === index && styles.dotActive]} />
-        ))}
-      </View>
+        <View style={styles.preferenceBlock}>
+          <View style={styles.preferenceHeader}>
+            <AppIcon icon={Globe} size="sm" color="primaryText" />
+            <AppText variant="bodyMedium">{t('setup.language')}</AppText>
+          </View>
+          <View
+            style={styles.chipGroup}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t('setup.language')}>
+            {languageOptions.map((lang) => (
+              <AppChip
+                key={lang.code}
+                label={lang.nativeName}
+                script={lang.script}
+                selected={lang.code === currentLanguage.code}
+                onPress={() => void selectLanguage(lang.code)}
+              />
+            ))}
+          </View>
+        </View>
 
-      <AppButton
-        label={isLast ? t('getStarted') : t('next')}
-        onPress={next}
-        loading={finishing}
-        fullWidth
-        testID="onboarding-next"
-      />
+        <View style={styles.divider} />
+
+        <View style={styles.preferenceBlock}>
+          <View style={styles.preferenceHeader}>
+            <AppIcon icon={Coins} size="sm" color="primaryText" />
+            <AppText variant="bodyMedium">{t('setup.currency')}</AppText>
+          </View>
+          <View
+            style={styles.chipGroup}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t('setup.currency')}>
+            {currencyOptions.map((item) => (
+              <AppChip
+                key={item.code}
+                label={`${item.flag} ${item.symbol} ${item.code}`}
+                selected={item.code === currentCurrency}
+                onPress={() => void selectCurrency(item.code)}
+              />
+            ))}
+          </View>
+          <AppText variant="bodySmall" color="textSecondary" testID="onboarding-currency-preview">
+            {t('setup.currencyPreview', { sample: sampleFormatted })}
+          </AppText>
+        </View>
+      </AppCard>
+
+      <AppCard padding="lg" style={styles.card}>
+        <AppText variant="heading3" accessibilityRole="header">
+          {t('overview.title')}
+        </AppText>
+        <View style={styles.highlightList}>
+          {ONBOARDING_HIGHLIGHTS.map((item, i) => (
+            <HighlightRow key={item.id} item={item} showDivider={i > 0} />
+          ))}
+        </View>
+      </AppCard>
     </AppScreen>
   );
 }
 
-function Slide({ slide, width }: { slide: OnboardingSlide; width: number }) {
+function HighlightRow({
+  item,
+  showDivider,
+}: {
+  item: OnboardingHighlight;
+  showDivider: boolean;
+}) {
   const styles = useStyles();
-  const { colors, layout } = useTheme();
+  const { colors } = useTheme();
   const { t } = useTranslation('onboarding');
-  const Icon = slide.icon;
+  const toneColors = getToneColors(item.tone, colors);
 
   return (
-    <View style={[styles.slide, { width }]}>
-      <View style={styles.art}>
-        {Icon ? (
-          <Icon
-            size={layout.onboardingArtIconSize}
-            color={colors.primary}
-            strokeWidth={1.75}
-            accessible={false}
-            importantForAccessibility="no"
-          />
-        ) : (
-          <Image source={LOGO} style={styles.logo} contentFit="contain" accessible={false} />
-        )}
+    <View style={[styles.highlightRow, showDivider && styles.highlightDivider]}>
+      <View style={[styles.highlightIcon, { backgroundColor: toneColors.bg }]}>
+        <item.icon
+          size={20}
+          color={toneColors.fg}
+          strokeWidth={2}
+          accessible={false}
+          importantForAccessibility="no"
+        />
       </View>
-      <AppText variant="heading1" align="center" accessibilityRole="header">
-        {t(`slides.${slide.id}.title`)}
-      </AppText>
-      <View style={styles.chip}>
-        <AppText variant="bodyMedium" color="primaryText" align="center">
-          {t(`slides.${slide.id}.chip`)}
+      <View style={styles.highlightText}>
+        <AppText variant="bodyMedium">{t(`overview.items.${item.id}.title`)}</AppText>
+        <AppText variant="bodySmall" color="textSecondary">
+          {t(`overview.items.${item.id}.body`)}
         </AppText>
       </View>
-      <AppText variant="body" color="textSecondary" align="center">
-        {t(`slides.${slide.id}.body`)}
-      </AppText>
     </View>
   );
 }
 
+function getToneColors(tone: HighlightTone, colors: ReturnType<typeof useTheme>['colors']) {
+  switch (tone) {
+    case 'primary':
+      return { bg: colors.primarySoft, fg: colors.primaryText };
+    case 'income':
+      return { bg: colors.incomeSoft, fg: colors.incomeText };
+    case 'info':
+      return { bg: colors.infoSoft, fg: colors.info };
+    case 'accent':
+      return { bg: colors.accentSoft, fg: colors.accentText };
+  }
+}
+
 const useStyles = makeStyles((t) => ({
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: t.layout.minTouchTarget,
+  content: {
+    paddingTop: t.spacing.xl,
+    paddingBottom: t.spacing.xl,
+    gap: t.spacing.lg,
   },
-  topBarActions: {
-    flexDirection: 'row',
+  hero: {
     alignItems: 'center',
+    gap: t.spacing.sm,
+    paddingHorizontal: t.spacing.xs,
+  },
+  logoFrame: {
+    width: 88,
+    height: 88,
+    borderRadius: t.radius.xxl,
+    backgroundColor: t.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: t.spacing.xs,
+  },
+  logo: {
+    width: 64,
+    height: 64,
+  },
+  badge: {
+    backgroundColor: t.colors.primarySoft,
+    borderRadius: t.radius.pill,
+    paddingHorizontal: t.spacing.md,
+    paddingVertical: t.spacing.xs,
+  },
+  card: {
     gap: t.spacing.md,
   },
-  topBarButton: {
+  preferenceBlock: {
+    gap: t.spacing.sm,
+  },
+  preferenceHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.spacing.xs,
-    minHeight: t.layout.minTouchTarget,
   },
-  pressed: { opacity: t.layout.pressedOpacity },
-  pager: { flex: 1 },
-  slide: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: t.spacing.lg,
-    paddingHorizontal: t.spacing.sm,
-  },
-  art: {
-    width: t.layout.onboardingArtSize,
-    height: t.layout.onboardingArtSize,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: t.spacing.lg,
-  },
-  logo: { width: t.layout.preloaderLogoSize, height: t.layout.preloaderLogoSize },
-  chip: {
-    backgroundColor: t.colors.primarySoft,
-    borderRadius: t.radius.md,
-    paddingHorizontal: t.spacing.lg,
-    paddingVertical: t.spacing.sm,
-  },
-  dots: {
+  chipGroup: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    flexWrap: 'wrap',
     gap: t.spacing.sm,
   },
-  dot: {
-    width: t.layout.pagerDotSize,
-    height: t.layout.pagerDotSize,
-    borderRadius: t.radius.pill,
-    backgroundColor: t.colors.textMuted,
+  divider: {
+    height: t.layout.hairline,
+    backgroundColor: t.colors.border,
   },
-  dotActive: { width: t.layout.pagerDotActiveWidth, backgroundColor: t.colors.primary },
+  highlightList: {
+    gap: t.spacing.md,
+  },
+  highlightRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: t.spacing.md,
+  },
+  highlightDivider: {
+    paddingTop: t.spacing.md,
+    borderTopWidth: t.layout.hairline,
+    borderTopColor: t.colors.border,
+  },
+  highlightIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: t.radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  highlightText: {
+    flex: 1,
+    gap: 2,
+  },
+  footer: {
+    borderTopWidth: t.layout.hairline,
+    borderTopColor: t.colors.border,
+    backgroundColor: t.colors.background,
+    paddingHorizontal: t.layout.screenGutter,
+    paddingTop: t.spacing.md,
+    paddingBottom: t.spacing.lg,
+  },
+  footerInner: {
+    width: '100%',
+    maxWidth: t.layout.maxContentWidth,
+    alignSelf: 'center',
+  },
 }));

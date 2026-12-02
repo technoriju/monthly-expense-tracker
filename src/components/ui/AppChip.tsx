@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable } from 'react-native';
 
+import type { Script } from '@/i18n/languages';
 import { makeStyles, useTheme } from '@/theme';
 
 import { AppIcon } from './AppIcon';
@@ -12,6 +13,7 @@ export interface AppChipProps {
   onPress: () => void;
   selected?: boolean;
   icon?: LucideIcon;
+  script?: Script;
   accessibilityHint?: string;
   /** `radio` for single-choice groups, `button` for chips that open something. */
   role?: 'radio' | 'button';
@@ -23,6 +25,7 @@ export function AppChip({
   onPress,
   selected = false,
   icon,
+  script,
   accessibilityHint,
   role = 'radio',
 }: AppChipProps) {
@@ -45,7 +48,7 @@ export function AppChip({
       {icon ? (
         <AppIcon icon={icon} size="sm" color={selected ? 'onPrimary' : 'textSecondary'} />
       ) : null}
-      <AppText variant="bodySmall" color={foreground} numberOfLines={1}>
+      <AppText variant="bodySmall" color={foreground} script={script} numberOfLines={1}>
         {label}
       </AppText>
     </Pressable>
