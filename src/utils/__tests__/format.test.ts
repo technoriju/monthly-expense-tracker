@@ -23,6 +23,14 @@ describe('formatMoney (en-IN)', () => {
     expect(formatMoney(7_500_000, 'INR', 'bn-IN')).toMatch(/75,000/);
     expect(formatMoney(7_500_000, 'INR', 'hi-IN')).toMatch(/75,000/);
   });
+
+  it('uses narrow currency symbols without country prefixes', () => {
+    expect(formatMoney(123_400, 'USD', 'en-IN')).toBe('$1,234');
+    expect(formatMoney(123_400, 'USD', 'bn-IN')).toBe('$1,234');
+    expect(formatMoney(123_400, 'USD', 'hi-IN')).toBe('$1,234');
+    expect(formatMoney(1_234, 'JPY', 'en-IN')).toBe('¥1,234');
+    expect(formatMoney(123_400, 'BDT', 'en-IN')).toBe('৳1,234');
+  });
 });
 
 describe('formatMoneyFallback', () => {

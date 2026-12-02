@@ -19,8 +19,6 @@ const CURRENCY_MARKERS = [
   'gbp',
   'jpy',
   'bdt',
-  'cad',
-  'aud',
   'rupee',
   'rupees',
   'rupay',

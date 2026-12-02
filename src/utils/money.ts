@@ -15,8 +15,6 @@ export const CURRENCIES: Record<CurrencyCode, CurrencyInfo> = {
   USD: { code: 'USD', symbol: '$', flag: '🇺🇸', minorDigits: 2 },
   EUR: { code: 'EUR', symbol: '€', flag: '🇪🇺', minorDigits: 2 },
   GBP: { code: 'GBP', symbol: '£', flag: '🇬🇧', minorDigits: 2 },
-  CAD: { code: 'CAD', symbol: 'CA$', flag: '🇨🇦', minorDigits: 2 },
-  AUD: { code: 'AUD', symbol: 'A$', flag: '🇦🇺', minorDigits: 2 },
   JPY: { code: 'JPY', symbol: '¥', flag: '🇯🇵', minorDigits: 0 },
   BDT: { code: 'BDT', symbol: '৳', flag: '🇧🇩', minorDigits: 2 },
 };
@@ -42,9 +40,6 @@ const REGION_TO_CURRENCY: Record<string, CurrencyCode> = {
   GB: 'GBP',
   // India
   IN: 'INR',
-  // Canada & Australia
-  CA: 'CAD',
-  AU: 'AUD',
   // Japan
   JP: 'JPY',
   // Bangladesh

@@ -344,6 +344,8 @@ describe('CurrencySelectView', () => {
     expect(screen.getByText(/Indian Rupee/)).toBeTruthy();
     expect(screen.getByText(/US Dollar/)).toBeTruthy();
     expect(screen.getByText(/Euro/)).toBeTruthy();
+    expect(screen.queryByText(/Canadian Dollar/)).toBeNull();
+    expect(screen.queryByText(/Australian Dollar/)).toBeNull();
 
     await fireEvent.press(screen.getByText(/US Dollar/));
     expect(useSettingsStore.getState().currency).toBe('USD');
