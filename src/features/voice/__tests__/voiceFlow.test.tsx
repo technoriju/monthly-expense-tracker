@@ -359,7 +359,7 @@ describe('Voice entry screen', () => {
     expect(screen.getByText('গতকাল যাতায়াতে ৮০ টাকা খরচ হয়েছে')).toBeTruthy();
     expect(await rows()).toHaveLength(0); // voice never writes to the DB
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Review expense' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Confirm & Next' }));
     expect(router.push).toHaveBeenCalledWith('/voice/review');
     expect(useVoiceDraftStore.getState().draft).toMatchObject({
       amountMinor: 8_000,
@@ -419,7 +419,7 @@ describe('Voice entry screen', () => {
       { type: 'end' },
     );
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Review expense' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Confirm & Next' }));
     expect(useVoiceDraftStore.getState().draft).toMatchObject({
       type: 'income',
       amountMinor: 500_000,
