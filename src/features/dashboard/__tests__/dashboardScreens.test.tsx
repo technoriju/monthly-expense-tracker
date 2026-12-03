@@ -63,6 +63,16 @@ afterEach(() => {
 });
 
 describe('DashboardView summary cards navigation', () => {
+  it('renders Cash Out on left and Cash In on right', async () => {
+    await renderScreen(<DashboardView />);
+
+    const cards = await screen.findAllByTestId(/^dashboard-(expense|income)-card$/);
+    expect(cards.map((c) => c.props.testID)).toEqual([
+      'dashboard-expense-card',
+      'dashboard-income-card',
+    ]);
+  });
+
   it('redirects to add transaction screen with type income when clicking income card', async () => {
     await addTransaction('salary', 500_000, '2025-05-01');
     await renderScreen(<DashboardView />);

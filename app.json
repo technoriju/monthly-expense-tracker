@@ -2,7 +2,7 @@
   "expo": {
     "name": "Khoroch",
     "slug": "monthly-expense-tracker",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "monthlyexpensetracker",
@@ -13,7 +13,7 @@
         "ITSAppUsesNonExemptEncryption": false
       },
       "bundleIdentifier": "com.rijukarar.expensetracker",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "supportsTablet": false,
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -43,7 +43,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.rijukarar.expensetracker",
-      "versionCode": 3,
+      "versionCode": 4,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",

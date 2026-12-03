@@ -41,16 +41,6 @@ export function DashboardView() {
           <>
             <View style={styles.summaryRow}>
               <SummaryCard
-                testID="dashboard-income-card"
-                type="income"
-                amountMinor={summary.incomeMinor}
-                label={t('summary.income')}
-                onPress={() =>
-                  router.push({ pathname: '/transaction/new', params: { type: 'income' } })
-                }
-                accessibilityHint={t('summary.addIncomeHint')}
-              />
-              <SummaryCard
                 testID="dashboard-expense-card"
                 type="expense"
                 amountMinor={summary.expenseMinor}
@@ -59,6 +49,16 @@ export function DashboardView() {
                   router.push({ pathname: '/transaction/new', params: { type: 'expense' } })
                 }
                 accessibilityHint={t('summary.addExpenseHint')}
+              />
+              <SummaryCard
+                testID="dashboard-income-card"
+                type="income"
+                amountMinor={summary.incomeMinor}
+                label={t('summary.income')}
+                onPress={() =>
+                  router.push({ pathname: '/transaction/new', params: { type: 'income' } })
+                }
+                accessibilityHint={t('summary.addIncomeHint')}
               />
             </View>
             <BalanceCard amountMinor={summary.balanceMinor} />

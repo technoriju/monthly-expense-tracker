@@ -115,4 +115,5 @@ Open-source licenses shown in the app are generated with `npm run licenses`.
 #check eas cred and create aab file
 npx eas-cli credentials
 npx expo prebuild --platform android 
+npx expo prebuild --platform android --clean    
 npx eas-cli build --platform android --profile production
