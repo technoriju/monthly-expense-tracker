@@ -1,6 +1,8 @@
 import { NativeSpeechEngine } from '../NativeSpeechEngine';
 
 const GOOGLE = 'com.google.android.googlequicksearchbox';
+const GOOGLE_TTS = 'com.google.android.tts';
+const GOOGLE_AS = 'com.google.android.as';
 
 const mockModule = {
   getSpeechRecognitionServices: jest.fn<string[], []>(),
@@ -54,6 +56,52 @@ describe('NativeSpeechEngine recognition service (Android)', () => {
     engine.start({ locale: 'hi-IN', onDevice: false });
     expect(mockModule.start).toHaveBeenCalledWith(
       expect.objectContaining({ androidRecognitionServicePackage: undefined }),
+    );
+  });
+
+  it('uses com.google.android.tts when googlequicksearchbox is absent', async () => {
+    mockModule.getSpeechRecognitionServices.mockReturnValue([GOOGLE_TTS]);
+    reportLocales({
+      '': { locales: ['en-IN'], installedLocales: [] },
+      [GOOGLE_TTS]: { locales: ['bn-IN', 'hi-IN'], installedLocales: [] },
+    });
+    const engine = new NativeSpeechEngine();
+
+    expect(await engine.getLocaleSupport('bn-IN')).toBe('network');
+    engine.start({ locale: 'bn-IN', onDevice: false });
+    expect(mockModule.start).toHaveBeenCalledWith(
+      expect.objectContaining({ lang: 'bn-IN', androidRecognitionServicePackage: GOOGLE_TTS }),
+    );
+  });
+
+  it('uses com.google.android.as when googlequicksearchbox and tts are absent', async () => {
+    mockModule.getSpeechRecognitionServices.mockReturnValue([GOOGLE_AS]);
+    reportLocales({
+      '': { locales: ['en-IN'], installedLocales: [] },
+      [GOOGLE_AS]: { locales: ['bn-BD'], installedLocales: [] },
+    });
+    const engine = new NativeSpeechEngine();
+
+    expect(await engine.getLocaleSupport('bn-BD')).toBe('network');
+    engine.start({ locale: 'bn-BD', onDevice: false });
+    expect(mockModule.start).toHaveBeenCalledWith(
+      expect.objectContaining({ lang: 'bn-BD', androidRecognitionServicePackage: GOOGLE_AS }),
+    );
+  });
+
+  it('falls through to com.google.android.tts when googlequicksearchbox lacks the locale', async () => {
+    mockModule.getSpeechRecognitionServices.mockReturnValue([GOOGLE, GOOGLE_TTS]);
+    reportLocales({
+      '': { locales: ['en-IN'], installedLocales: [] },
+      [GOOGLE]: { locales: ['en-IN', 'hi-IN'], installedLocales: [] },
+      [GOOGLE_TTS]: { locales: ['bn-IN'], installedLocales: [] },
+    });
+    const engine = new NativeSpeechEngine();
+
+    expect(await engine.getLocaleSupport('bn-IN')).toBe('network');
+    engine.start({ locale: 'bn-IN', onDevice: false });
+    expect(mockModule.start).toHaveBeenCalledWith(
+      expect.objectContaining({ lang: 'bn-IN', androidRecognitionServicePackage: GOOGLE_TTS }),
     );
   });
 });

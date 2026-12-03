@@ -7,7 +7,7 @@ import {
   type VoiceCapabilities,
 } from '@/features/voice/engine/voiceCapabilities';
 import { useVoiceLanguage } from '@/features/voice/hooks/useVoiceLanguage';
-import { getSpeechLocale, VOICE_LANGUAGES } from '@/i18n/languages';
+import { getSpeechLocales, VOICE_LANGUAGES } from '@/i18n/languages';
 
 /** Voice language preference + live speech-recognition status for that language. */
 export function useVoiceSettings() {
@@ -23,7 +23,7 @@ export function useVoiceSettings() {
     const done = (value: VoiceCapabilities) => {
       if (!cancelled) setResult({ key: checkKey, value });
     };
-    checkVoiceCapabilities(getSpeechEngine(), getSpeechLocale(voiceLanguage))
+    checkVoiceCapabilities(getSpeechEngine(), getSpeechLocales(voiceLanguage))
       .then(done)
       .catch((error: unknown) => {
         console.warn('Voice capability check failed', error);

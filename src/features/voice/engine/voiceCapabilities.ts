@@ -9,20 +9,63 @@ export interface VoiceCapabilities {
   localeSupport: LocaleSupport | null;
 }
 
+export interface ResolvedSpeechLocale {
+  locale: string;
+  localeSupport: LocaleSupport;
+  /** Remaining candidate locales that reported `'unknown'`, tried if the first fails at runtime. */
+  fallbackLocales: string[];
+}
+
 /**
- * Reads what voice entry can do on this device for `locale` without starting a recording or
- * prompting for permission.
+ * Picks the first supported locale from `localeOrLocales` (e.g. `['bn-IN', 'bn-BD']`),
+ * preferring explicit `'onDevice'` / `'network'` support over `'unknown'` or `'unsupported'`.
+ */
+export async function resolveSpeechLocale(
+  engine: SpeechEngine,
+  localeOrLocales: string | readonly string[],
+): Promise<ResolvedSpeechLocale> {
+  const candidates = typeof localeOrLocales === 'string' ? [localeOrLocales] : [...localeOrLocales];
+  const unknownCandidates: string[] = [];
+
+  for (const locale of candidates) {
+    const support = await engine.getLocaleSupport(locale);
+    if (support === 'onDevice' || support === 'network') {
+      return { locale, localeSupport: support, fallbackLocales: [] };
+    }
+    if (support === 'unknown') {
+      unknownCandidates.push(locale);
+    }
+  }
+
+  if (unknownCandidates.length > 0) {
+    return {
+      locale: unknownCandidates[0]!,
+      localeSupport: 'unknown',
+      fallbackLocales: unknownCandidates.slice(1),
+    };
+  }
+
+  return {
+    locale: candidates[0] ?? '',
+    localeSupport: 'unsupported',
+    fallbackLocales: [],
+  };
+}
+
+/**
+ * Reads what voice entry can do on this device for `localeOrLocales` without starting a
+ * recording or prompting for permission.
  */
 export async function checkVoiceCapabilities(
   engine: SpeechEngine,
-  locale: string,
+  localeOrLocales: string | readonly string[],
 ): Promise<VoiceCapabilities> {
   if (!(await engine.isAvailable())) {
     return { available: false, permission: null, localeSupport: null };
   }
-  const [permission, localeSupport] = await Promise.all([
+  const [permission, { localeSupport }] = await Promise.all([
     engine.getPermission(),
-    engine.getLocaleSupport(locale),
+    resolveSpeechLocale(engine, localeOrLocales),
   ]);
   return { available: true, permission, localeSupport };
 }

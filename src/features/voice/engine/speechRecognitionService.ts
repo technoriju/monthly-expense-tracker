@@ -5,6 +5,7 @@ import type {
   SpeechEvent,
   SpeechPermission,
 } from './types';
+import { resolveSpeechLocale } from './voiceCapabilities';
 
 export type VoiceSessionStatus =
   'idle' | 'preparing' | 'listening' | 'processing' | 'done' | 'error';
@@ -57,6 +58,8 @@ export function createSpeechRecognitionService(
   let session = 0;
   /** The current session was forced offline because the device has no internet. */
   let offlineAttempt = false;
+  /** Untried candidate locales (e.g. `'bn-BD'` after `'bn-IN'`) when support was `'unknown'`. */
+  let fallbackLocales: string[] = [];
 
   const set = (patch: Partial<VoiceSessionState>) => {
     state = { ...state, ...patch };
@@ -87,6 +90,18 @@ export function createSpeechRecognitionService(
         if (event.error.code === 'aborted') return;
         // "No match" after partial text: keep what was heard; `end` finishes the session.
         if (event.error.code === 'noSpeech' && state.transcript.trim().length > 0) return;
+        // Primary locale reported `'unknown'` then failed at runtime: try the next candidate.
+        if (
+          event.error.code === 'languageUnsupported' &&
+          fallbackLocales.length > 0 &&
+          state.transcript.trim().length === 0
+        ) {
+          const nextLocale = fallbackLocales.shift()!;
+          // Reset to 'preparing' so the failing attempt's trailing `end` event is ignored.
+          set({ status: 'preparing', volume: 0 });
+          engine.start({ locale: nextLocale, onDevice: offlineAttempt });
+          return;
+        }
         // Offline with no usable language pack: "needs internet" is the actionable message.
         if (offlineAttempt && event.error.code === 'languageUnsupported') {
           fail({ code: 'network', detail: event.error.detail });
@@ -115,11 +130,12 @@ export function createSpeechRecognitionService(
       };
     },
 
-    /** Starts listening in `locale`. Ignored while a session is already running. */
-    async start(locale: string): Promise<void> {
+    /** Starts listening in `localeOrLocales` (tried in order). Ignored while running. */
+    async start(localeOrLocales: string | readonly string[]): Promise<void> {
       if (isActive()) return;
       const id = ++session;
       offlineAttempt = false;
+      fallbackLocales = [];
       set({ ...INITIAL_SESSION_STATE, status: 'preparing' });
 
       const available = await engine.isAvailable();
@@ -132,21 +148,25 @@ export function createSpeechRecognitionService(
       if (id !== session) return;
       if (permission !== 'granted') return fail({ code: 'permissionDenied' }, { permission });
 
-      const localeSupport = await engine.getLocaleSupport(locale);
+      const resolved = await resolveSpeechLocale(engine, localeOrLocales);
       if (id !== session) return;
-      if (localeSupport === 'unsupported') {
-        return fail({ code: 'languageUnsupported' }, { localeSupport });
+      if (resolved.localeSupport === 'unsupported') {
+        return fail({ code: 'languageUnsupported' }, { localeSupport: 'unsupported' });
       }
       // No internet: use an offline model or explain why recognition can't run.
-      const offline = localeSupport !== 'onDevice' && (await isOffline());
+      const offline = resolved.localeSupport !== 'onDevice' && (await isOffline());
       if (id !== session) return;
-      if (offline && localeSupport === 'network') {
-        return fail({ code: 'network' }, { localeSupport });
+      if (offline && resolved.localeSupport === 'network') {
+        return fail({ code: 'network' }, { localeSupport: 'network' });
       }
-      set({ localeSupport });
+      set({ localeSupport: resolved.localeSupport });
       // 'unknown' + offline: the device may have a pack it could not report, so try it.
       offlineAttempt = offline;
-      engine.start({ locale, onDevice: localeSupport === 'onDevice' || offline });
+      fallbackLocales = resolved.fallbackLocales;
+      engine.start({
+        locale: resolved.locale,
+        onDevice: resolved.localeSupport === 'onDevice' || offline,
+      });
     },
 
     /** Stops listening; the recognizer then delivers the final transcript. */
@@ -159,6 +179,7 @@ export function createSpeechRecognitionService(
     /** Aborts any session and discards its result. Safe to call at any time (unmount, blur). */
     cancel(): void {
       session++;
+      fallbackLocales = [];
       const wasActive = isActive();
       set(INITIAL_SESSION_STATE);
       if (wasActive) engine.abort();

@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
-import { getSpeechLocale, type VoiceLanguage } from '@/i18n/languages';
+import { getSpeechLocales, type VoiceLanguage } from '@/i18n/languages';
 
 import { getSpeechRecognitionService } from '../engine';
 
@@ -33,7 +33,7 @@ export function useVoiceRecorder(language: VoiceLanguage) {
     };
   }, [service]);
 
-  const start = () => void service.start(getSpeechLocale(language));
+  const start = () => void service.start(getSpeechLocales(language));
 
   return {
     state,

@@ -97,7 +97,11 @@
         {
           "microphonePermission": "Allow $(PRODUCT_NAME) to use the microphone while you record an expense by voice. Audio is used only during recording.",
           "speechRecognitionPermission": "Allow $(PRODUCT_NAME) to turn your speech into text so you can add expenses by voice. Depending on your device and language, speech may be processed by Apple’s speech recognition service.",
-          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts",
+            "com.google.android.as"
+          ]
         }
       ],
       "expo-sharing",

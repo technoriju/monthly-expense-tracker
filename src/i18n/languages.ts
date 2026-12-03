@@ -348,3 +348,9 @@ export function isVoiceLanguage(value: unknown): value is VoiceLanguage {
 export function getSpeechLocale(code: VoiceLanguage): string {
   return getLanguage(code).speechLocales[0] ?? getLanguage(code).locale;
 }
+
+/** Ordered candidate speech-recognition locales for a voice language (primary first). */
+export function getSpeechLocales(code: VoiceLanguage): readonly string[] {
+  const lang = getLanguage(code);
+  return lang.speechLocales.length > 0 ? lang.speechLocales : [lang.locale];
+}

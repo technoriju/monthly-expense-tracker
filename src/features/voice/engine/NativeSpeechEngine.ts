@@ -51,25 +51,39 @@ const ERROR_MAP: Partial<Record<ExpoSpeechRecognitionErrorCode, SpeechErrorCode>
 };
 
 /**
- * Google's recognizer supports Bengali and the other Indian languages. Some devices (Samsung)
- * default to a vendor recognizer that lacks them, so Google is asked for explicitly when present.
- * Must stay listed in `androidSpeechServicePackages` in app.json (package visibility).
+ * Google's recognizers support Bengali and the other Indian languages. Some devices (Samsung)
+ * default to a vendor recognizer that lacks them, and newer Android releases split Google speech
+ * into `com.google.android.tts` or `com.google.android.as`, so installed Google packages are
+ * asked in priority order. Must stay listed in `androidSpeechServicePackages` in app.json.
  */
-const GOOGLE_SPEECH_SERVICE = 'com.google.android.googlequicksearchbox';
+const GOOGLE_SPEECH_SERVICES = [
+  'com.google.android.googlequicksearchbox',
+  'com.google.android.tts',
+  'com.google.android.as',
+] as const;
 
-function pickServicePackage(module: NativeModule): string | undefined {
-  if (Platform.OS !== 'android') return undefined;
+function pickServicePackages(module: NativeModule): string[] {
+  if (Platform.OS !== 'android') return [];
   try {
-    return module.getSpeechRecognitionServices().includes(GOOGLE_SPEECH_SERVICE)
-      ? GOOGLE_SPEECH_SERVICE
-      : undefined;
+    const installed = module.getSpeechRecognitionServices();
+    return GOOGLE_SPEECH_SERVICES.filter((pkg) => installed.includes(pkg));
   } catch {
-    return undefined; // fall back to the system default recognizer
+    return []; // fall back to the system default recognizer
   }
 }
 
 const normalizeLocale = (locale: string) => locale.replace('_', '-').toLowerCase();
 const languageOf = (locale: string) => normalizeLocale(locale).split('-')[0];
+
+function classifyLocales(locales: string[], locale: string): Exclude<LocaleSupport, 'onDevice'> {
+  const wanted = normalizeLocale(locale);
+  if (locales.some((l) => normalizeLocale(l) === wanted)) return 'network';
+  // Older Android returns empty lists; another region of the language may still work.
+  if (locales.length === 0 || locales.some((l) => languageOf(l) === languageOf(locale))) {
+    return 'unknown';
+  }
+  return 'unsupported';
+}
 
 function toPermission(result: { granted: boolean; canAskAgain: boolean }): SpeechPermission {
   if (result.granted) return 'granted';
@@ -81,7 +95,8 @@ export class NativeSpeechEngine implements SpeechEngine {
   private readonly module = loadNativeModule();
   private readonly listeners = new Set<SpeechListener>();
   private attached = false;
-  private servicePackage: string | undefined | null = null; // null = not resolved yet
+  private servicePackages: string[] | null = null; // null = not resolved yet
+  private readonly localeServicePackages = new Map<string, string>();
 
   async isAvailable(): Promise<boolean> {
     if (!this.module) return false;
@@ -99,13 +114,27 @@ export class NativeSpeechEngine implements SpeechEngine {
       // Without a package this asks the system on-device recognizer (offline models).
       const onDevice = await this.module.getSupportedLocales({});
       if (onDevice.installedLocales.some((l) => normalizeLocale(l) === wanted)) return 'onDevice';
-      const servicePackage = this.getServicePackage(this.module);
-      const { locales } = servicePackage
-        ? await this.module.getSupportedLocales({ androidRecognitionServicePackage: servicePackage })
-        : onDevice;
-      if (locales.some((l) => normalizeLocale(l) === wanted)) return 'network';
-      // Older Android returns empty lists; another region of the language may still work.
-      if (locales.length === 0 || locales.some((l) => languageOf(l) === languageOf(locale))) {
+      const packages = this.getServicePackages(this.module);
+      if (packages.length === 0) return classifyLocales(onDevice.locales, locale);
+
+      let unknownPkg: string | undefined;
+      for (const pkg of packages) {
+        try {
+          const { locales } = await this.module.getSupportedLocales({
+            androidRecognitionServicePackage: pkg,
+          });
+          const support = classifyLocales(locales, locale);
+          if (support === 'network') {
+            this.localeServicePackages.set(wanted, pkg);
+            return 'network';
+          }
+          if (support === 'unknown' && !unknownPkg) unknownPkg = pkg;
+        } catch {
+          if (!unknownPkg) unknownPkg = pkg;
+        }
+      }
+      if (unknownPkg) {
+        this.localeServicePackages.set(wanted, unknownPkg);
         return 'unknown';
       }
       return 'unsupported';
@@ -136,7 +165,7 @@ export class NativeSpeechEngine implements SpeechEngine {
       continuous: false,
       maxAlternatives: 1,
       requiresOnDeviceRecognition: onDevice,
-      androidRecognitionServicePackage: this.getServicePackage(this.module),
+      androidRecognitionServicePackage: this.getServicePackageForLocale(this.module, locale),
       addsPunctuation: false,
       volumeChangeEventOptions: { enabled: true, intervalMillis: 100 },
     });
@@ -155,9 +184,15 @@ export class NativeSpeechEngine implements SpeechEngine {
     return () => this.listeners.delete(listener);
   }
 
-  private getServicePackage(module: NativeModule): string | undefined {
-    if (this.servicePackage === null) this.servicePackage = pickServicePackage(module);
-    return this.servicePackage;
+  private getServicePackages(module: NativeModule): string[] {
+    if (this.servicePackages === null) this.servicePackages = pickServicePackages(module);
+    return this.servicePackages;
+  }
+
+  private getServicePackageForLocale(module: NativeModule, locale: string): string | undefined {
+    return (
+      this.localeServicePackages.get(normalizeLocale(locale)) ?? this.getServicePackages(module)[0]
+    );
   }
 
   private emit: SpeechListener = (event) => {

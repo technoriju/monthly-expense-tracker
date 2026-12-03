@@ -1,4 +1,5 @@
 import { createSpeechRecognitionService } from '../speechRecognitionService';
+import { checkVoiceCapabilities } from '../voiceCapabilities';
 import type {
   LocaleSupport,
   SpeechEngine,
@@ -19,7 +20,7 @@ class FakeEngine implements SpeechEngine {
   private listeners = new Set<SpeechListener>();
 
   isAvailable = async () => this.available;
-  getLocaleSupport = async () => this.support;
+  getLocaleSupport: (locale: string) => Promise<LocaleSupport> = async () => this.support;
   getPermission = async () => this.permission;
   requestPermission = async () => this.afterRequest;
   start = (options: { locale: string; onDevice: boolean }) => {
@@ -258,5 +259,56 @@ describe('speechRecognitionService', () => {
     listener.mockClear();
     service.cancel();
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  describe('locale fallback', () => {
+    it('falls back to bn-BD when bn-IN is unsupported', async () => {
+      const { engine, service } = setup();
+      engine.getLocaleSupport = async (locale) => (locale === 'bn-BD' ? 'network' : 'unsupported');
+
+      expect(await checkVoiceCapabilities(engine, ['bn-IN', 'bn-BD'])).toMatchObject({
+        available: true,
+        localeSupport: 'network',
+      });
+
+      await service.start(['bn-IN', 'bn-BD']);
+      expect(engine.starts).toEqual([{ locale: 'bn-BD', onDevice: false }]);
+      expect(service.getState().localeSupport).toBe('network');
+    });
+
+    it('retries bn-BD at runtime when unknown locales fail with languageUnsupported', async () => {
+      const { engine, service } = setup();
+      engine.support = 'unknown';
+
+      await service.start(['bn-IN', 'bn-BD']);
+      expect(engine.starts).toEqual([{ locale: 'bn-IN', onDevice: false }]);
+
+      engine.emit({ type: 'error', error: { code: 'languageUnsupported' } });
+      engine.emit({ type: 'end' }); // trailing end from the failed bn-IN attempt
+      expect(engine.starts).toEqual([
+        { locale: 'bn-IN', onDevice: false },
+        { locale: 'bn-BD', onDevice: false },
+      ]);
+      expect(service.getState().status).toBe('preparing');
+
+      engine.emit({ type: 'start' });
+      engine.emit({ type: 'final', text: '৫০ টাকা চা' });
+      engine.emit({ type: 'end' });
+      expect(service.getState()).toMatchObject({ status: 'done', transcript: '৫০ টাকা চা' });
+    });
+
+    it('fails with languageUnsupported when both bn-IN and bn-BD fail', async () => {
+      const { engine, service } = setup();
+      engine.support = 'unknown';
+
+      await service.start(['bn-IN', 'bn-BD']);
+      engine.emit({ type: 'error', error: { code: 'languageUnsupported' } });
+      engine.emit({ type: 'end' });
+      engine.emit({ type: 'error', error: { code: 'languageUnsupported' } });
+      expect(service.getState()).toMatchObject({
+        status: 'error',
+        error: { code: 'languageUnsupported' },
+      });
+    });
   });
 });
